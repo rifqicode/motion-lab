@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "cache-stampede",
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "hook",
+      "durationSec": 5,
+      "title": "Pernah denger istilah cache stampede?",
+      "pose": "talk",
+      "visual": { "kind": "cache" },
+      "lines": [{ "atSec": 2.2, "text": "Kalau belum, sini gue jelasin", "action": "flood" }]
+    },
+    {
+      "id": "definition",
+      "type": "hook",
+      "durationSec": 9.5,
+      "title": "Cache stampede itu apa sih?",
+      "pose": "think",
+      "visual": { "kind": "cache" },
+      "lines": [
+        { "atSec": 1.3, "text": "Jadi, ada cache yang lagi sering banget dipakai" },
+        { "atSec": 4.3, "text": "Tiba-tiba dia expired", "action": "expire" },
+        { "atSec": 6.1, "text": "Akhirnya semua request langsung nyerbu database", "action": "flood" }
+      ]
+    },
+    {
+      "id": "stampede",
+      "type": "diagram",
+      "durationSec": 16,
+      "title": "Saat cache-nya expired",
+      "nodes": [
+        { "id": "client", "label": "Client", "kind": "client" },
+        { "id": "cache", "label": "Cache", "kind": "cache" },
+        { "id": "db", "label": "Database", "kind": "database" }
+      ],
+      "rows": [["client"], ["cache"], ["db"]],
+      "edges": [
+        { "from": "client", "to": "cache" },
+        { "from": "cache", "to": "db" }
+      ],
+      "cues": [
+        { "atSec": 2, "action": "send", "path": ["client", "cache"], "note": "Biasanya aman, cache yang jawab" },
+        { "atSec": 3, "action": "reply", "path": ["cache", "client"] },
+        { "atSec": 4, "action": "send", "path": ["client", "cache"] },
+        { "atSec": 5, "action": "reply", "path": ["cache", "client"] },
+        { "atSec": 6.2, "action": "expire", "target": "cache", "note": "Nah, masalahnya mulai pas cache-nya expired" },
+        { "atSec": 8.9, "action": "flood", "path": ["client", "cache"], "note": "Semua request nggak nemu data di cache" },
+        { "atSec": 11.3, "action": "flood", "path": ["cache", "db"], "note": "Akhirnya semuanya lari ke database" },
+        { "atSec": 13.5, "action": "overload", "target": "db", "note": "Database-nya kewalahan deh" }
+      ]
+    },
+    {
+      "id": "solution",
+      "type": "comparison",
+      "durationSec": 14,
+      "title": "Terus solusinya gimana?",
+      "node": { "id": "db", "label": "Database", "kind": "database" },
+      "panels": [
+        { "id": "without", "label": "Tanpa proteksi", "atSec": 0.5 },
+        { "id": "with", "label": "Pakai proteksi", "atSec": 4.6 }
+      ],
+      "cues": [
+        { "atSec": 1.8, "action": "flood", "target": "without", "note": "Kalau dibiarin, semua request jalan bareng" },
+        { "atSec": 2.7, "action": "overload", "target": "without" },
+        { "atSec": 6, "action": "coalesce", "target": "with", "note": "Cukup satu request yang ambil data, sisanya nunggu" },
+        { "atSec": 9.2, "action": "reply", "target": "with", "note": "Datanya balik, semuanya kebagian" },
+        { "atSec": 11.4, "action": "highlight", "target": "with", "note": "Namanya request coalescing" }
+      ]
+    },
+    {
+      "id": "closing",
+      "type": "hook",
+      "durationSec": 7.5,
+      "title": "Jadi, intinya...",
+      "pose": "thumbs-up",
+      "visual": { "kind": "database" },
+      "lines": [
+        { "atSec": 1, "text": "Pas cache expired, jangan semua request ke database" },
+        { "atSec": 4.2, "text": "Cukup satu yang jalan, sisanya nunggu hasilnya" }
+      ]
+    }
+  ]
+}

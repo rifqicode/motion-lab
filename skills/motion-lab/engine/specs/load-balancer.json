@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "load-balancer",
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "hook",
+      "durationSec": 5,
+      "title": "Pernah denger istilah load balancer?",
+      "pose": "talk",
+      "visual": { "kind": "service" },
+      "lines": [{ "atSec": 2.2, "text": "Kalau belum, sini gue jelasin" }]
+    },
+    {
+      "id": "definition",
+      "type": "hook",
+      "durationSec": 9.5,
+      "title": "Load balancer itu apa sih?",
+      "pose": "think",
+      "visual": { "kind": "service" },
+      "lines": [
+        { "atSec": 1.3, "text": "Bayangin satu server nerima semua request", "action": "flood" },
+        { "atSec": 4, "text": "Lama-lama dia kewalahan" },
+        { "atSec": 5.8, "text": "Load balancer bagi request-nya ke beberapa server" }
+      ]
+    },
+    {
+      "id": "normal",
+      "type": "diagram",
+      "durationSec": 11.5,
+      "title": "Request-nya dibagi gantian",
+      "nodes": [
+        { "id": "client", "label": "Client", "kind": "client" },
+        { "id": "lb", "label": "Load balancer", "kind": "service" },
+        { "id": "s1", "label": "Server 1", "kind": "service" },
+        { "id": "s2", "label": "Server 2", "kind": "service" },
+        { "id": "s3", "label": "Server 3", "kind": "service" }
+      ],
+      "rows": [["client"], ["lb"], ["s1", "s2", "s3"]],
+      "edges": [
+        { "from": "client", "to": "lb" },
+        { "from": "lb", "to": "s1" },
+        { "from": "lb", "to": "s2" },
+        { "from": "lb", "to": "s3" }
+      ],
+      "cues": [
+        { "atSec": 2, "action": "send", "path": ["client", "lb", "s1"], "note": "Request pertama ke server 1" },
+        { "atSec": 4, "action": "send", "path": ["client", "lb", "s2"], "note": "Request kedua ke server 2" },
+        { "atSec": 6, "action": "send", "path": ["client", "lb", "s3"], "note": "Yang ketiga ke server 3" },
+        { "atSec": 8, "action": "send", "path": ["client", "lb", "s1"], "note": "Habis itu balik lagi ke server 1" },
+        { "atSec": 9.2, "action": "send", "path": ["client", "lb", "s2"] }
+      ]
+    },
+    {
+      "id": "failure",
+      "type": "diagram",
+      "durationSec": 15.5,
+      "title": "Kalau satu server mati?",
+      "nodes": [
+        { "id": "client", "label": "Client", "kind": "client" },
+        { "id": "lb", "label": "Load balancer", "kind": "service" },
+        { "id": "s1", "label": "Server 1", "kind": "service" },
+        { "id": "s2", "label": "Server 2", "kind": "service" },
+        { "id": "s3", "label": "Server 3", "kind": "service" }
+      ],
+      "rows": [["client"], ["lb"], ["s1", "s2", "s3"]],
+      "edges": [
+        { "from": "client", "to": "lb" },
+        { "from": "lb", "to": "s1" },
+        { "from": "lb", "to": "s2" },
+        { "from": "lb", "to": "s3" }
+      ],
+      "cues": [
+        { "atSec": 2, "action": "send", "path": ["client", "lb", "s2"], "note": "Awalnya semua server jalan normal" },
+        { "atSec": 4.4, "action": "down", "target": "s2", "note": "Tiba-tiba server 2 mati" },
+        { "atSec": 6.4, "action": "send", "path": ["client", "lb", "s1"], "note": "Load balancer tahu dari health check" },
+        { "atSec": 8.8, "action": "send", "path": ["client", "lb", "s3"], "note": "Request-nya dialihkan ke server yang hidup" },
+        { "atSec": 10, "action": "send", "path": ["client", "lb", "s1"] },
+        { "atSec": 11.8, "action": "up", "target": "s2", "note": "Server 2 pulih, kebagian request lagi" },
+        { "atSec": 13.2, "action": "send", "path": ["client", "lb", "s2"] }
+      ]
+    },
+    {
+      "id": "closing",
+      "type": "hook",
+      "durationSec": 7,
+      "title": "Jadi, intinya...",
+      "pose": "thumbs-up",
+      "visual": { "kind": "service" },
+      "lines": [
+        { "atSec": 1, "text": "Load balancer bagi request ke banyak server" },
+        { "atSec": 3.9, "text": "Kalau satu mati, sisanya tetap bisa jalan" }
+      ]
+    }
+  ]
+}

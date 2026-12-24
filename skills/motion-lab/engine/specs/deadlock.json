@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "deadlock",
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "hook",
+      "durationSec": 5,
+      "title": "Pernah denger istilah deadlock?",
+      "pose": "talk",
+      "visual": { "kind": "lock" },
+      "lines": [{ "atSec": 2.2, "text": "Kalau belum, sini gue jelasin" }]
+    },
+    {
+      "id": "definition",
+      "type": "hook",
+      "durationSec": 9.5,
+      "title": "Deadlock itu apa sih?",
+      "pose": "think",
+      "visual": { "kind": "lock" },
+      "lines": [
+        { "atSec": 1.3, "text": "Jadi, ada dua proses yang jalan bareng" },
+        { "atSec": 3.7, "text": "Masing-masing udah pegang satu lock" },
+        { "atSec": 5.9, "text": "Terus dua-duanya nunggu lock yang dipegang lawannya" }
+      ]
+    },
+    {
+      "id": "deadlock",
+      "type": "lock",
+      "durationSec": 17,
+      "title": "Contohnya, dua transfer barengan",
+      "processes": [
+        { "id": "t1", "label": "Transfer 1", "kind": "service" },
+        { "id": "t2", "label": "Transfer 2", "kind": "service" }
+      ],
+      "resources": [
+        { "id": "a", "label": "Akun A", "kind": "lock" },
+        { "id": "b", "label": "Akun B", "kind": "lock" }
+      ],
+      "cues": [
+        { "atSec": 2, "action": "request", "process": "t1", "resource": "a", "note": "Transfer 1 ngunci akun A dulu" },
+        { "atSec": 4.2, "action": "request", "process": "t2", "resource": "b", "note": "Barengan, transfer 2 ngunci akun B" },
+        { "atSec": 6.6, "action": "request", "process": "t1", "resource": "b", "note": "Transfer 1 butuh akun B, tapi lagi dikunci" },
+        { "atSec": 9.3, "action": "request", "process": "t2", "resource": "a", "note": "Transfer 2 butuh akun A, dikunci juga" },
+        { "atSec": 11.7, "action": "deadlock", "note": "Saling nunggu, nggak ada yang bisa lanjut" },
+        { "atSec": 14.3, "action": "abort", "process": "t2", "note": "Biasanya database batalin salah satunya" }
+      ]
+    },
+    {
+      "id": "solution",
+      "type": "lock",
+      "durationSec": 15.5,
+      "title": "Terus solusinya gimana?",
+      "processes": [
+        { "id": "t1", "label": "Transfer 1", "kind": "service" },
+        { "id": "t2", "label": "Transfer 2", "kind": "service" }
+      ],
+      "resources": [
+        { "id": "a", "label": "Akun A", "kind": "lock" },
+        { "id": "b", "label": "Akun B", "kind": "lock" }
+      ],
+      "cues": [
+        { "atSec": 1.8, "action": "request", "process": "t1", "resource": "a", "note": "Semua transfer wajib ngunci akun A dulu" },
+        { "atSec": 4.3, "action": "request", "process": "t2", "resource": "a", "note": "Transfer 2 nunggu, tapi belum pegang apa-apa" },
+        { "atSec": 7.1, "action": "request", "process": "t1", "resource": "b", "note": "Jadi transfer 1 bebas ngunci akun B" },
+        { "atSec": 9.3, "action": "commit", "process": "t1", "note": "Transfer 1 selesai, lock-nya dilepas" },
+        { "atSec": 11.6, "action": "request", "process": "t2", "resource": "b", "note": "Sekarang giliran transfer 2, aman" },
+        { "atSec": 13.6, "action": "commit", "process": "t2" }
+      ]
+    },
+    {
+      "id": "closing",
+      "type": "hook",
+      "durationSec": 8,
+      "title": "Jadi, intinya...",
+      "pose": "thumbs-up",
+      "visual": { "kind": "lock" },
+      "lines": [
+        { "atSec": 1, "text": "Deadlock itu saling nunggu yang nggak ada ujungnya" },
+        { "atSec": 4.2, "text": "Biar aman, ambil lock-nya selalu dengan urutan yang sama" }
+      ]
+    }
+  ]
+}
