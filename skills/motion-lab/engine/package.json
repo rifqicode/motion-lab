@@ -3,14 +3,21 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "check": "node check.ts",
     "render": "node render.ts",
+    "tts:setup": "node tts-setup.ts",
+    "voice": "node voice.ts",
+    "studio": "exec node studio.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "4.0.551",
     "@remotion/renderer": "4.0.551",
     "react": "19.3.1",
     "react-dom": "19.3.1",

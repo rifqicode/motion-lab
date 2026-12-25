@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {findProblems, sampleFrames, sourceProblems, type Rect, type Sample} from './check.ts';
+import {findProblems, sampleFrames, type Rect, type Sample} from './check.ts';
 
 const sample = (frame: number, line: Rect): Sample => ({
   frame, shown: 'Halo', brokenImages: [], animations: 0, presenter: false,
@@ -27,9 +27,4 @@ test('sampleFrames stays inside each scene and covers short texts', () => {
   assert.ok(frames.some((f) => f >= 18 && f < 21), String(frames));
   assert.deepEqual(frames.filter((f) => f >= 30), [30, 35]);
   assert.deepEqual(frames, [...new Set(frames)].sort((a, b) => a - b));
-});
-
-test('sourceProblems ignores comments and strings, but not template expressions', () => {
-  const source = ["// Math.random()", "const a = 'fetch(x)';", '/* Date.now()', '*/', 'const b = `${Math.random()}`;', 'fetch("/api");'].join('\n');
-  assert.deepEqual(sourceProblems('Video.tsx', source).map(({where}) => where), ['Video.tsx:5', 'Video.tsx:6']);
 });

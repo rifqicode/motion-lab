@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
+import {spawn, spawnSync} from 'node:child_process';
 import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {after, describe, test} from 'node:test';
+import {writeWav} from '../../tts/audio.ts';
+import {fingerprintOf, matchSentences, sha256} from '../../tts/script.ts';
 
 const engine = join(import.meta.dirname, '../..');
 const root = mkdtempSync(join(tmpdir(), 'motion-lab-test-'));
@@ -17,13 +19,14 @@ const videoFolder = (name: string, code: string) => {
   writeFileSync(join(dir, 'doodle.mp4'), OLD);
   return dir;
 };
-const run = (command: 'check' | 'render', dir: string) =>
-  new Promise<{status: number | null; output: string}>((done) => {
-    const child = spawn(process.execPath, [`${command}.ts`, dir], {cwd: engine});
+const run = (command: 'check' | 'render', ...args: string[]) =>
+  new Promise<{status: number | null; output: string; stdout: string}>((done) => {
+    const child = spawn(process.execPath, [`${command}.ts`, ...args], {cwd: engine});
     let output = '';
-    child.stdout.on('data', (data) => (output += data));
+    let stdout = '';
+    child.stdout.on('data', (data) => ((stdout += data), (output += data)));
     child.stderr.on('data', (data) => (output += data));
-    child.on('close', (status) => done({status, output}));
+    child.on('close', (status) => done({status, output, stdout}));
   });
 const code = (body: string, durationSec = '0.2') => `import {useCurrentFrame} from 'remotion';
 import {defineVideo} from 'motion-lab';
@@ -84,6 +87,128 @@ describe('video folder', {concurrency: 2}, () => {
     assert.equal(status, 1);
     for (const expected of BAD_REPORT) assert.match(output, expected);
     assert.doesNotMatch(output, /\[(open|end) /, 'the good scenes must not be reported');
+  });
+});
+
+const scriptMd = (second: string) =>
+  `## Script\n\n${[['Halo semuanya'], [second]]
+    .map(([narration], i) => `### Scene ${i + 1}\n\n| # | Narasi | Yang terjadi |\n| --- | --- | --- |\n| 1 | ${narration} | x |\n`)
+    .join('\n')}`;
+const TTS = '01-1 | Halo semuanya\n02-1 | Sampai jumpa\n';
+const NARRATED = `import {Caption, defineVideo, type SceneProps} from 'motion-lab';
+import dot from './dot.svg';
+const A = ({texts}: SceneProps) => { console.log('noise from the video'); return <><img src={dot} style={{position: 'absolute', left: 200, top: 900, width: 40}} /><Caption texts={texts} box={{x: 150, y: 600, w: 780, h: 200}} /></>; };
+export default defineVideo({theme: 'doodle', scenes: [
+  {id: 'open', Component: A, texts: ['Halo', 'semuanya']},
+  {id: 'end', Component: A, texts: ['Sampai jumpa']},
+]});`;
+
+/** A voice made of one tone per sentence; every scene lasts sceneSec. */
+const putVoice = (dir: string, sceneSec: number) => {
+  const rate = 44100;
+  const at = (scene: number) => ({scene: scene + 1, start: scene * sceneSec, end: (scene + 1) * sceneSec});
+  const samples = Float32Array.from({length: Math.round(2 * sceneSec * rate)}, (_, i) => {
+    const sec = (i / rate) % sceneSec;
+    return sec >= 0.2 && sec < sceneSec - 0.2 ? 0.3 * Math.sin(i / 20) : 0;
+  });
+  const audio = writeWav(samples, rate);
+  writeFileSync(join(dir, 'script.md'), scriptMd('Sampai jumpa'));
+  writeFileSync(join(dir, 'tts.md'), TTS);
+  writeFileSync(join(dir, 'dot.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="20"/></svg>');
+  writeFileSync(join(dir, 'voice.wav'), audio);
+  writeFileSync(join(dir, 'voice.json'), JSON.stringify({
+    version: 1, voice: 'M1', durationSec: 2 * sceneSec, fingerprint: fingerprintOf(matchSentences(scriptMd('Sampai jumpa'), TTS)), audioSha256: sha256(audio),
+    scenes: ['Halo semuanya', 'Sampai jumpa'].map((text, i) => ({
+      ...at(i), sentences: [{id: `0${i + 1}-1`, text, start: i * sceneSec + 0.2, end: (i + 1) * sceneSec - 0.2, pauses: []}],
+    })),
+  }));
+};
+
+const media = (file: string) => {
+  const probe = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,duration', '-of', 'json', file], {encoding: 'utf8'});
+  const streams: {codec_type: string; duration: string}[] = JSON.parse(probe.stdout).streams;
+  const of = (type: string) => Number(streams.find((s) => s.codec_type === type)?.duration ?? NaN);
+  return {video: of('video'), audio: of('audio')};
+};
+
+describe('video folder with a voice', {concurrency: 2}, () => {
+  test('renders with sound, and another voice changes the length without touching the code', async () => {
+    const dir = videoFolder('narrated', NARRATED);
+    for (const sceneSec of [1.2, 1.7]) {
+      putVoice(dir, sceneSec);
+      const {status, output, stdout} = await run('render', dir, '--json');
+      assert.equal(status, 0, output);
+      assert.deepEqual(JSON.parse(stdout), {ok: true, folder: dir, output: join(dir, 'doodle.mp4')});
+      const {video, audio} = media(join(dir, 'doodle.mp4'));
+      assert.ok(Math.abs(video - 2 * sceneSec) <= 0.1, `video ${video}`);
+      assert.ok(Math.abs(audio - video) <= 0.1, `audio ${audio}, video ${video}`);
+      const volume = spawnSync('ffmpeg', ['-hide_banner', '-i', join(dir, 'doodle.mp4'), '-af', 'volumedetect', '-vn', '-f', 'null', '-'], {encoding: 'utf8'});
+      assert.ok(Number(volume.stderr.match(/max_volume: (-?[\d.]+) dB/)?.[1]) > -30, volume.stderr);
+    }
+  });
+
+  test('check and render refuse a voice that no longer fits', async () => {
+    const dir = videoFolder('stale', NARRATED);
+    const refused = async (command: 'check' | 'render', reason: RegExp) => {
+      const {status, output, stdout} = await run(command, dir, '--json');
+      assert.equal(status, 1, output);
+      const result = JSON.parse(stdout);
+      assert.equal(result.ok, false);
+      assert.match(result.error, reason);
+      assert.match(result.error, /npm run voice/);
+      assert.equal(readFileSync(join(dir, 'doodle.mp4'), 'utf8'), OLD);
+    };
+    putVoice(dir, 1.2);
+    writeFileSync(join(dir, 'script.md'), scriptMd('Sampai nanti'));
+    await refused('check', /script\.md or tts\.md changed/);
+    await refused('render', /script\.md or tts\.md changed/);
+    putVoice(dir, 1.2);
+    writeFileSync(join(dir, 'voice.wav'), 'other');
+    await refused('render', /voice\.wav does not belong/);
+    rmSync(join(dir, 'voice.wav'));
+    await refused('check', /voice\.wav is missing/);
+    writeFileSync(join(dir, 'voice.json'), '{"version":');
+    await refused('render', /missing or unreadable/);
+  });
+
+  test('a voice.wav without voice.json leaves the video silent', async () => {
+    const dir = videoFolder('old-with-wav', code('return <div>Halo {frame}</div>;'));
+    writeFileSync(join(dir, 'voice.wav'), 'not audio');
+    const {status, output, stdout} = await run('render', dir);
+    assert.equal(status, 0, output);
+    assert.equal(stdout, `${join(dir, 'doodle.mp4')}\n`);
+    assert.ok(Number.isNaN(media(join(dir, 'doodle.mp4')).audio));
+  });
+
+  test('check --json returns the problems as data', async () => {
+    const dir = videoFolder('json', NARRATED);
+    putVoice(dir, 1.2);
+    const good = await run('check', dir, '--json');
+    assert.equal(good.status, 0, good.output);
+    const result = JSON.parse(good.stdout);
+    assert.deepEqual([result.ok, result.folder, result.errors, result.warnings], [true, dir, 0, result.problems.length]);
+    writeFileSync(join(dir, 'Video.tsx'), NARRATED.replace("'semuanya'", "'semua'"));
+    const bad = await run('check', dir, '--json');
+    assert.equal(bad.status, 1, bad.output);
+    assert.match(JSON.parse(bad.stdout).error, /scene "open", sentence 01-1/);
+  });
+
+  test('check --json lists errors of a video that runs', async () => {
+    const dir = videoFolder('json-errors', code('return <div>{Math.random()}</div>;'));
+    const {status, output, stdout} = await run('check', dir, '--json');
+    assert.equal(status, 1, output);
+    const result = JSON.parse(stdout);
+    assert.deepEqual([result.ok, result.errors, result.problems[0].level], [false, 1, 'error']);
+  });
+
+  test('bad usage with --json is JSON too', async () => {
+    for (const command of ['check', 'render'] as const) {
+      for (const args of [['--json'], ['x', '--json', '--nope']]) {
+        const {status, stdout} = await run(command, ...args);
+        assert.equal(status, 2);
+        assert.match(JSON.parse(stdout).error, /^Usage:/);
+      }
+    }
   });
 });
 

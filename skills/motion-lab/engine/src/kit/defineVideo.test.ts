@@ -34,3 +34,11 @@ test('readingWarnings compares each text with the next one, in playback order', 
   assert.deepEqual(readingWarnings([scene({texts})]).map(({scene: id, atSec}) => [id, atSec]), [['a', 2]]);
   assert.deepEqual(readingWarnings([scene({texts: [{atSec: 1, text: 'cukup'}]}), scene({texts: undefined})]), []);
 });
+
+test('readingWarnings only reports a spoken text when it flashes by', () => {
+  const text = 'dua transfer yang jalan barengan';
+  const at = (endSec?: number) => [{atSec: 0, endSec, text}, {atSec: 0.7, endSec, text}, {atSec: 1.3, endSec, text}];
+  const warned = (endSec?: number) => readingWarnings([scene({durationSec: 3, texts: at(endSec)})]).map(({atSec}) => atSec);
+  assert.deepEqual(warned(3), [0.7]);
+  assert.deepEqual(warned(), [0, 0.7, 1.3]);
+});

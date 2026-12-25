@@ -18,3 +18,8 @@ test('time since the latest text restarts with each text', () => {
   const texts = [{atSec: 3}, {atSec: 1}];
   assert.deepEqual([0, 1, 2.5, 3.5].map((sec) => sinceLatest(texts, sec)), [Infinity, 0, 1.5, 0.5]);
 });
+
+test('with a voice, speech follows the end of the cue instead of the reading speed', () => {
+  const texts = [{atSec: 1, endSec: 4, text: 'x'}, {atSec: 5, endSec: 5.5, text: 'x'.repeat(48)}];
+  assert.deepEqual([3.5, 4.5, 5.25, 6].map((sec) => speechLevel(texts, sec)), [1, 0, 1, 0]);
+});

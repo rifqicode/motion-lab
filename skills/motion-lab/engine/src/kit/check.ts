@@ -132,24 +132,4 @@ export const findProblems = ({scenes, fps, font, samples, crashes}: {scenes: Out
   return [...problems.filter(({level}) => level === 'error'), ...problems.filter(({level}) => level === 'warning')];
 };
 
-const UNPREDICTABLE: [RegExp, string][] = [
-  [/\bMath\s*\.\s*random\b/, 'Math.random; use random(seed) from remotion'],
-  [/\bDate\s*\.\s*now\b|\bnew\s+Date\s*\(\s*\)|\bperformance\s*\.\s*now\b/, 'the clock; use useSeconds()'],
-  [/\b(setTimeout|setInterval|requestAnimationFrame)\s*\(/, 'a timer; use useSeconds()'],
-  [/\bfetch\s*\(/, 'fetch; put the data in the video folder'],
-];
-// Comments and strings, since a video may well show code that contains these calls.
-const NOT_CODE = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`/g;
-
-/** Calls that can give a different result for every frame or render. */
-export const sourceProblems = (file: string, source: string): Problem[] => {
-  const code = source.replace(NOT_CODE, (part) => {
-    const kept = part.startsWith('`') ? (part.match(/\$\{[^}]*\}/g) ?? []).join(' ') : '';
-    return kept + '\n'.repeat(Math.max(0, part.split('\n').length - kept.split('\n').length));
-  });
-  return code.split('\n').flatMap((line, i) =>
-    UNPREDICTABLE.filter(([pattern]) => pattern.test(line)).map(([, name]): Problem => ({level: 'error', where: `${file}:${i + 1}`, message: `uses ${name}`})),
-  );
-};
-
 export const formatProblem = ({level, where, message}: Problem) => `- ${level}${where ? ` [${where}]` : ''}: ${message}`;

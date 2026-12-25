@@ -12,5 +12,5 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src", "check.ts", "render.ts"]
+  "include": ["src", "tts", "check.ts", "cli.test.ts", "render.ts", "tts-setup.ts", "voice.ts", "studio.ts", "studio-process.ts", "studio.test.ts"]
 }

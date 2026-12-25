@@ -2,9 +2,11 @@ import {spawnSync} from 'node:child_process';
 import {existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {bundle} from '@remotion/bundler';
+import {bundle, type WebpackOverrideFn} from '@remotion/bundler';
 import {renderFrames, renderMedia, selectComposition} from '@remotion/renderer';
-import {findProblems, formatProblem, PROBE_PREFIX, sampleFrames, sourceProblems, type Crash, type Outline, type Problem, type Sample} from './src/kit/check.ts';
+import {voiceStatus} from './tts/script.ts';
+import {findProblems, formatProblem, PROBE_PREFIX, sampleFrames, type Crash, type Outline, type Problem, type Sample} from './src/kit/check.ts';
+import {sourceProblems} from './src/kit/source.ts';
 
 const engine = import.meta.dirname;
 const modules = join(engine, 'node_modules');
@@ -23,11 +25,41 @@ const typecheck = (dir: string, temp: string) => {
         '*': [join(modules, '@types/*'), join(modules, '*')],
       },
     },
-    include: [join(kit, 'entry.tsx'), join(kit, 'assets.d.ts'), dir],
+    include: [join(kit, 'entry.tsx'), join(kit, 'assets.d.ts'), join(kit, 'voice.d.ts'), dir],
   }));
   const result = spawnSync(join(modules, '.bin/tsc'), ['-p', config, '--pretty', 'false'], {cwd: dir, encoding: 'utf8'});
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`Typecheck failed:\n${(result.stdout + result.stderr).trim()}`);
+};
+
+/** Webpack settings for the video in dir, shared by everything that bundles it. */
+export const webpackOverride = (dir: string): WebpackOverrideFn => (config) => {
+  const voiced = existsSync(join(dir, 'voice.json'));
+  const voiceFile = (name: string) => (voiced ? join(dir, name) : join(kit, 'noVoice.ts'));
+  return {
+    ...config,
+    // Without this, Studio answers the URL of the audio with its HTML page.
+    output: {...config.output, assetModuleFilename: '[contenthash][ext]'},
+    resolve: {
+      ...config.resolve,
+      modules: [modules, 'node_modules'],
+      alias: {
+        ...config.resolve?.alias,
+        'motion-lab$': join(kit, 'index.ts'),
+        'motion-lab-content$': join(dir, 'Video.tsx'),
+        'motion-lab-voice$': voiceFile('voice.wav'),
+        'motion-lab-voice-data$': voiceFile('voice.json'),
+      },
+    },
+  };
+};
+
+/** Throws if there is no video in dir, or its voice no longer fits the script. */
+export const refuseUnusableFolder = (dir: string) => {
+  if (!existsSync(join(dir, 'Video.tsx'))) throw new Error(`${dir}: has no Video.tsx`);
+  if (!existsSync(join(dir, 'voice.json'))) return;
+  const status = voiceStatus(dir);
+  if (!status.current) throw new Error(`The voice is out of date: ${status.reason}. Run \`npm run voice -- ${dir}\` again.`);
 };
 
 const bundleContent = (dir: string, temp: string) =>
@@ -36,19 +68,14 @@ const bundleContent = (dir: string, temp: string) =>
     outDir: join(temp, 'bundle'),
     publicDir: join(engine, 'public'),
     rootDir: engine,
-    webpackOverride: (config) => ({
-      ...config,
-      resolve: {
-        ...config.resolve,
-        modules: [modules, 'node_modules'],
-        alias: {...config.resolve?.alias, 'motion-lab$': join(kit, 'index.ts'), 'motion-lab-content$': join(dir, 'Video.tsx')},
-      },
-    }),
+    webpackOverride: webpackOverride(dir),
+    // Every bundle would leave hundreds of MB in node_modules/.cache.
+    enableCaching: false,
   });
 
 /** Typechecks and bundles the Video.tsx in dir, and removes all temporary files when use is done. */
 const withContent = async <T>(dir: string, use: (serveUrl: string) => Promise<T>): Promise<T> => {
-  if (!existsSync(join(dir, 'Video.tsx'))) throw new Error(`${dir}: has no Video.tsx`);
+  refuseUnusableFolder(dir);
   // Remotion looks for its browser in the current folder and downloads it again elsewhere.
   process.chdir(engine);
   const temp = mkdtempSync(join(tmpdir(), 'motion-lab-'));

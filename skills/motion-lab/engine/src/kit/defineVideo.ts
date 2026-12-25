@@ -5,15 +5,19 @@ export const THEME_NAMES = ['doodle', 'blueprint', 'whiteboard'] as const;
 export type ThemeName = (typeof THEME_NAMES)[number];
 
 /** On-screen text and when it appears, in seconds from the start of its scene. */
-export type TextCue = {atSec: number; text: string};
+export type TextCue = {atSec: number; text: string; /** When its speech ends; only known from a voice. */ endSec?: number};
 /** What the engine passes to the component of a scene. */
 export type SceneProps = {texts: TextCue[]; durationSec: number};
 export type SceneDef = {id: string; durationSec: number; texts?: TextCue[]; Component: FC<SceneProps>};
-export type VideoDef = {theme: ThemeName; fps?: number; scenes: SceneDef[]};
+/** A scene of a video with a voice.json, which provides all its times. */
+export type NarratedSceneDef = {id: string; durationSec?: never; texts: string[]; Component: FC<SceneProps>};
+export type VideoDef = {theme: ThemeName; fps?: number; scenes: (SceneDef | NarratedSceneDef)[]};
 export type Video = Required<VideoDef>;
 
 const DEFAULT_FPS = 30;
 const MIN_READING_SEC = 1.5;
+// The voice sets the pace of its subtitles, so only one that flashes by is worth a warning.
+const MIN_SPOKEN_SEC = 0.7;
 
 const problemsOf = ({theme, fps = DEFAULT_FPS, scenes}: VideoDef) => {
   const problems: string[] = [];
@@ -28,11 +32,14 @@ const problemsOf = ({theme, fps = DEFAULT_FPS, scenes}: VideoDef) => {
     else if (seen.has(id)) problems.push(`${at}.id: duplicate id "${id}"`);
     seen.add(id);
     if (!Component) problems.push(`${at}.Component: is missing`);
+    // Whether a duration and times are needed depends on the voice, see narration.ts.
+    const timed = durationSec !== undefined;
     // Written this way around so NaN is rejected as well.
-    if (!(durationSec > 0 && durationSec < Infinity)) problems.push(`${at}.durationSec: must be more than 0`);
-    texts.forEach(({atSec, text}, t) => {
-      if (!text?.trim()) problems.push(`${at}.texts[${t}].text: is empty`);
-      if (!(atSec >= 0 && atSec < durationSec)) problems.push(`${at}.texts[${t}].atSec: must be inside the scene (0 to ${durationSec}s)`);
+    if (timed && !(durationSec > 0 && durationSec < Infinity)) problems.push(`${at}.durationSec: must be more than 0`);
+    texts.forEach((cue: string | TextCue, t) => {
+      if (typeof cue === 'string') return;
+      if (!cue.text?.trim()) problems.push(`${at}.texts[${t}].text: is empty`);
+      if (timed && !(cue.atSec >= 0 && cue.atSec < durationSec)) problems.push(`${at}.texts[${t}].atSec: must be inside the scene (0 to ${durationSec}s)`);
     });
   });
   return problems;
@@ -51,9 +58,9 @@ const round = (sec: number) => Math.round(sec * 100) / 100;
 export const readingWarnings = (scenes: Pick<SceneDef, 'id' | 'durationSec' | 'texts'>[]) =>
   scenes.flatMap(({id, durationSec, texts = []}) => {
     const ordered = [...texts].sort((a, b) => a.atSec - b.atSec);
-    return ordered.flatMap(({atSec, text}, i) => {
+    return ordered.flatMap(({atSec, endSec, text}, i) => {
       const available = round((ordered[i + 1]?.atSec ?? durationSec) - atSec);
-      const needed = Math.max(MIN_READING_SEC, Math.ceil(readingSec(text) * 10) / 10);
+      const needed = endSec === undefined ? Math.max(MIN_READING_SEC, Math.ceil(readingSec(text) * 10) / 10) : MIN_SPOKEN_SEC;
       return available < needed ? [{scene: id, atSec, message: `"${text}" has ${available}s on screen, needs ${needed}s to read`}] : [];
     });
   });

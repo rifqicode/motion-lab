@@ -1,10 +1,15 @@
-import video from 'motion-lab-content';
-import {AbsoluteFill, Composition, registerRoot, Sequence, useCurrentFrame} from 'remotion';
+import source from 'motion-lab-content';
+import voiceSrc from 'motion-lab-voice';
+import voiceData from 'motion-lab-voice-data';
+import {AbsoluteFill, Composition, Html5Audio, registerRoot, Sequence, useCurrentFrame} from 'remotion';
+import {timedVideo} from './narration.ts';
 import {sceneRanges, totalFrames} from './timing.ts';
 import type {Outline} from './check.ts';
 import type {ThemeName} from './defineVideo.ts';
 import {CrashCatcher, Probe} from './Probe.tsx';
 import {ThemeContext, THEMES} from './themes.ts';
+
+const video = timedVideo(source, voiceData);
 
 type ContentProps = {theme: ThemeName; font: string; scenes: Outline; check: boolean};
 
@@ -23,7 +28,9 @@ const Content = ({theme, check}: ContentProps) => {
       </AbsoluteFill>
     </ThemeContext>
   );
-  return check ? <Probe>{content}</Probe> : content;
+  // The check only looks, so it needs no sound.
+  if (check) return <Probe>{content}</Probe>;
+  return <>{content}{voiceSrc ? <Html5Audio src={voiceSrc} /> : null}</>;
 };
 
 // The props also tell the command line what is in the video.
