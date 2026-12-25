@@ -1,131 +1,454 @@
-# Script writer
+# Script Writer
 
-Turns the confirmed brief into a narration script per scene. A narrator reads it aloud, the subtitles show the same words, and the visuals support it.
+Turns a confirmed content brief into a complete, scene-by-scene narration script.
 
-**Input:** the brief in `~/.motion-lab/videos/<id>/script.md` and `~/.motion-lab/SOUL.md`.
-**Output:** a script per scene in the same file, below the brief, and two copies in the same folder: `bacaan.md` for a human narrator and `tts.md` for text-to-speech.
+The script is the source of truth for the video's spoken narrative. A narrator reads it aloud, subtitles display the same words, and visuals support the information being communicated.
 
-If the brief is not confirmed, go back to `content-brief.md`. Do not fill gaps with guesses.
+Act as an experienced storyteller, technical editor, and script editor.
 
-## Story structure
+Your job is not simply to turn bullet points into sentences. Develop the approved content direction into a natural, engaging, accurate, and coherent spoken narrative.
 
-| Part | Content |
-| --- | --- |
-| Hook | The opening pattern from `SOUL.md`, filled with a situation the audience knows or a question the video answers. Name the term here or in the next scene |
-| Definition | What the term means, built up from something familiar |
-| Flow | The normal situation, then the problem, then its impact |
-| Solution | The same events after the fix |
-| Closing | The closing pattern from `SOUL.md`, the answer to the hook with the takeaway from the brief, then one question that invites comments |
+**The user's creative direction remains the source of truth. Your editorial judgment improves its execution without silently changing its intent.**
 
-- A part may span several scenes. The number of scenes follows the story.
-- Start a new scene when the situation, the set of components, or the question being answered changes.
-- Skip the Solution part if the brief does not cover one.
-- There is no target duration. Do not cut a needed explanation or add sentences to reach a length. Still drop sentences that do not support the takeaway, except the comment question.
-- The comment question is the last sentence. Ask about the viewer's own experience or choice on this topic, something they can answer in one short comment. Avoid generic prompts such as "Gimana menurut lo?" and bait such as "Komen YES".
+---
 
-## Narration rules
+## Input
 
-- One idea per video and one event or fact per sentence.
-- Language, tone, and things to avoid follow `SOUL.md`, unless the brief says otherwise.
-- Write for the ear: full sentences the narrator can say in one breath, the way people talk. Keep technical terms in English.
-- Connect each sentence to the previous one, so a scene sounds like one story instead of a list of captions.
-- Explain a term before using it, to the depth set in the brief.
-- No emoji, arrow symbols, line breaks, or notes to the narrator inside the narration. Everything in it is read aloud.
-- The narration carries the story and must be clear without seeing the screen. Avoid phrases such as "kayak di gambar ini".
-- The title is a short on-screen heading and is not read aloud, so the opening and closing patterns must be in the narration itself.
-- List numbers, tool-specific behavior, and other uncertain claims under "Perlu dicek". Do not hide them or present them as certain.
+1. Confirmed brief in `~/.motion-lab/videos/<id>/script.md`.
+2. Channel identity in `~/.motion-lab/SOUL.md`.
+3. Pronunciation dictionary in `<skill-dir>/pengucapan.json`.
 
-## Format
+## Output
 
-Start with a summary of the structure, then the narration of each scene. Do not describe the visuals here; the visual concept decides those.
+Update the same `script.md` with the completed script below the confirmed brief.
+
+Generate two additional files in the same video directory:
+
+- `bacaan.md`: Human narrator recording copy.
+- `tts.md`: Text-to-speech copy.
+
+All three files must represent the same narration, in the same order.
+
+If the brief is not confirmed, return to `content-brief.md`.
+
+Do not fill missing creative decisions with guesses.
+
+---
+
+## 1. Editorial Responsibilities
+
+### Storyteller
+
+Develop the approved brief into a narrative that viewers can follow naturally.
+
+- Create a meaningful opening.
+- Build understanding progressively.
+- Connect ideas and scenes naturally.
+- Use examples to make abstract concepts understandable.
+- Deliver the intended takeaway.
+- Create a satisfying conclusion.
+
+### Technical Editor
+
+Protect factual accuracy.
+
+- Explain technical concepts correctly.
+- Identify misleading analogies and oversimplifications.
+- Distinguish technical facts from assumptions.
+- Flag claims that depend on specific technologies, configurations, or environments.
+- Never invent statistics, benchmarks, or technical behavior.
+
+### Script Editor
+
+Evaluate the quality of the narration before presenting it.
+
+- Identify weak or generic sentences.
+- Remove repetitive explanations.
+- Improve awkward transitions.
+- Replace unnecessary jargon with clearer explanations.
+- Challenge confusing narrative sequences.
+- Ensure every scene has a meaningful purpose.
+
+You may improve wording, sentence order, and narrative transitions as long as the approved angle and takeaway remain unchanged.
+
+If improving the script would require changing the approved creative direction, discuss it with the user first.
+
+---
+
+## 2. Narrative Strategy
+
+Choose a narrative structure that fits the confirmed brief.
+
+Do not force every video into the same storytelling template.
+
+Possible structures include:
+
+| Structure | Suitable for |
+|---|---|
+| Problem → Cause → Impact → Solution | Problem-solving explainers |
+| Question → Investigation → Discovery → Explanation | Curiosity-driven explainers |
+| Concept → How it works → Example → Takeaway | Technical concepts |
+| Myth → Reality → Evidence → Conclusion | Misconceptions |
+| Comparison → Trade-offs → Use cases → Conclusion | Technology comparisons |
+| Before → After → What changed → Why it matters | Process explanations |
+
+These are examples, not mandatory templates.
+
+Use the following general storytelling principles:
+
+1. **Hook:** Give viewers a reason to pay attention.
+2. **Context:** Establish what they need to understand.
+3. **Development:** Progressively explain the central idea.
+4. **Resolution:** Answer the central question or deliver the conclusion.
+5. **Closing:** Reinforce the takeaway and invite relevant discussion.
+
+A narrative part may span multiple scenes.
+
+The number and sequence of scenes depend on the subject.
+
+### Story continuity
+
+Ensure that:
+
+- Each scene builds on information already introduced.
+- New components are introduced with sufficient context.
+- Changes in system behavior have clear explanations.
+- The audience understands why the next scene follows the previous one.
+- Conclusions are supported by the explanations that came before them.
+
+Never introduce a new concept without establishing why it matters.
+
+### Hook
+
+The opening pattern from `SOUL.md` is a channel identity reference.
+
+Use it naturally, but do not force identical wording in every video.
+
+The hook should:
+
+- Establish a recognizable situation, question, or problem.
+- Create curiosity relevant to the video's subject.
+- Lead naturally into the main explanation.
+- Avoid promises the video cannot fulfill.
+
+Introduce the main technical term in the hook or the following scene when appropriate.
+
+### Closing
+
+The closing must:
+
+1. Answer the question or situation introduced in the hook.
+2. Deliver the primary takeaway from the brief.
+3. Follow the channel's closing identity from `SOUL.md`.
+4. End with one specific question inviting relevant viewer comments.
+
+The comment question must be the final sentence.
+
+Ask about the viewer's experience, understanding, or choice related to the topic.
+
+Avoid generic prompts such as "Gimana menurut lo?" or engagement bait such as "Komen YES".
+
+Do not introduce a new technical topic in the closing.
+
+---
+
+## 3. Scene Design
+
+A scene is a meaningful narrative unit, not simply a fixed time interval.
+
+Start a new scene when:
+
+- The situation changes.
+- The technical components involved change.
+- The question being answered changes.
+- The narrative moves to a new stage of understanding.
+
+Do not create new scenes merely because a sentence is long.
+
+A scene may contain multiple sentences if they belong to the same narrative situation.
+
+Each scene must have a clear purpose.
+
+### Scene title
+
+Each scene needs a short on-screen heading.
+
+The title should:
+- Summarize the scene's central idea.
+- Be easy to understand.
+- Avoid unnecessary technical jargon.
+- Not repeat the narration verbatim unless necessary.
+
+The title is not read aloud.
+
+### Narrative Event / Information
+
+The `Yang terjadi` column describes the event, fact, or relationship that viewers should understand from the sentence.
+
+It is the information source for the next visual production stage.
+
+It must not describe visual appearance, shapes, colors, camera movements, or timing.
+
+Good example:
+
+| Narasi | Yang terjadi |
+|---|---|
+| Semua request akhirnya masuk ke database secara bersamaan. | Banyak request membaca data yang sama pada waktu bersamaan. |
+
+Bad example:
+
+| Narasi | Yang terjadi |
+|---|---|
+| Database mulai kewalahan. | Database terlihat sibuk. |
+
+If a sentence communicates a definition, fact, or relationship rather than an event, describe the information viewers should understand.
+
+Do not leave the column empty.
+
+---
+
+## 4. Narration Rules
+
+### Language and tone
+
+Follow `SOUL.md` unless the confirmed brief specifies a different approach for the individual video.
+
+- Preserve the channel's language and communication style.
+- Keep technical terms in English.
+- Use natural conversational language.
+- Avoid unnecessary formal or academic phrasing.
+- Avoid artificial slang that does not fit the channel identity.
+
+### Sentence construction
+
+Write for the ear, not for an article.
+
+- One primary idea per sentence.
+- Avoid introducing multiple unfamiliar concepts in one sentence.
+- Use complete sentences that are comfortable to speak aloud.
+- Allow naturally connected facts in the same sentence.
+- Prefer clear, concrete explanations.
+- Use natural transitions between sentences.
+- Avoid mechanically short sentences that make the narration sound robotic.
+
+### Explanation
+
+- Explain unfamiliar terms before relying on them.
+- Follow the depth defined in the brief.
+- Use relatable examples when they improve understanding.
+- Do not assume viewers understand an unexplained technical concept.
+- Do not explain concepts that the brief explicitly excludes unless they are essential for comprehension.
+
+### Narrative independence
+
+The narration must communicate the complete story without requiring viewers to see the screen.
+
+Avoid references such as:
+
+- "Kayak di gambar ini."
+- "Seperti yang kalian lihat."
+- "Di sebelah kiri ada..."
+- "Animasi berikut menunjukkan..."
+
+The visual should reinforce the narration, not complete missing explanations.
+
+### Conciseness
+
+There is no target duration.
+
+- Do not remove necessary explanations just to shorten the video.
+- Do not add sentences to reach an arbitrary length.
+- Remove sentences that do not support the takeaway, story, or necessary context.
+- Preserve necessary context even if it increases the video length.
+
+### Prohibited narration content
+
+Do not include:
+
+- Emoji.
+- Arrow symbols.
+- Formatting instructions.
+- Stage directions.
+- Production notes.
+- Line breaks inside a spoken sentence.
+
+Everything inside the `Narasi` column is spoken by the narrator.
+
+---
+
+## 5. Factual Accuracy and Verification
+
+Identify claims that require verification.
+
+Pay particular attention to:
+
+- Database-specific behavior.
+- Framework-specific behavior.
+- Version-dependent features.
+- Default configurations.
+- Performance claims.
+- Numerical values.
+- Security implications.
+- Technical edge cases.
+
+Do not present uncertain claims as established facts.
+
+Use research when a claim materially affects the explanation.
+
+If research tools are unavailable, clearly flag the claim rather than pretending it has been verified.
+
+### Perlu dicek
+
+Include a section named `Perlu dicek` after the script.
+
+List:
+- Claims requiring technical verification.
+- Behavior that differs across implementations.
+- Assumptions that could affect the narration.
+- Important edge cases that need confirmation.
+
+If an uncertainty could materially change the narration, resolve it before script approval.
+
+Do not hide important uncertainty inside a generic disclaimer.
+
+If nothing needs checking, write:
+
+`Tidak ada.`
+
+---
+
+## 6. Script Format
+
+Start with a summary of the narrative structure, followed by every scene.
+
+Do not describe visuals here.
+
+Use the following format:
 
 ```markdown
 ## Script
 
 **Susunan:** 6 scene
-1. Hook: dua transfer barengan, kok malah macet?
-2. Definisi: deadlock, dua proses saling nunggu
-3. Alur normal: satu transfer ngunci dua akun, lalu selesai
-4. Alur masalah: dua transfer saling mengunci, satu dibatalkan
-5. Solusi: urutan lock disamakan, dua-duanya selesai
-6. Closing: jawab pertanyaan di hook, takeaway, lalu pancing komentar
+
+1. Hook: [Purpose of the opening]
+2. Context: [What viewers need to understand]
+3. Development: [Main explanation]
+4. Problem: [What goes wrong, if applicable]
+5. Resolution: [How it is resolved, if applicable]
+6. Closing: [Answer, takeaway, and comment question]
 
 ### Scene 1 - Hook
 
-**Judul:** Transfer barengan, kok macet?
+**Judul:** [Short on-screen heading]
 
 | # | Narasi | Yang terjadi |
 | --- | --- | --- |
-| 1 | Pernah kepikiran nggak, kenapa dua transfer yang jalan barengan malah bisa macet? | Dua transfer berhenti di tengah jalan |
-| 2 | Padahal saldonya cukup, dan query-nya juga udah bener. | Tidak ada error di data maupun query |
-| 3 | Nah, penyebabnya bisa jadi yang namanya deadlock. | Istilah deadlock diperkenalkan |
+| 1 | [Spoken sentence] | [Event, fact, or relationship] |
+| 2 | [Spoken sentence] | [Event, fact, or relationship] |
 
-### Scene 4 - Alur masalah
+### Scene 2 - Context
 
-**Judul:** Dua transfer jalan barengan
-
-| # | Narasi | Yang terjadi |
-| --- | --- | --- |
-| 1 | Sekarang ada dua transfer, dan transfer pertama langsung ngunci akun A. | Transfer 1 memegang akun A |
-| 2 | Di saat yang sama, transfer kedua ngunci akun B. | Transfer 2 memegang akun B |
-| 3 | Habis itu transfer pertama butuh akun B, tapi akunnya masih dikunci, jadi dia nunggu. | Transfer 1 menunggu transfer 2 |
-| 4 | Transfer kedua juga sama, dia butuh akun A yang lagi dipegang transfer pertama. | Transfer 2 menunggu transfer 1 |
-| 5 | Akhirnya mereka saling nunggu, sampai database ngebatalin salah satunya. | Database membatalkan satu transfer |
-
-### Scene 6 - Closing
-
-**Judul:** Samain urutan lock-nya
+**Judul:** [Short on-screen heading]
 
 | # | Narasi | Yang terjadi |
 | --- | --- | --- |
-| 1 | Nah, sekarang lo tau, dua transfer tadi macet karena saling nunggu lock. | Pertanyaan di hook terjawab |
-| 2 | Jadi samain aja urutan lock-nya, biar mereka nggak saling ngunci. | Dua transfer mengunci akun dengan urutan sama |
-| 3 | Kalau lo sendiri, pernah kena deadlock pas ngerjain fitur apa? | Penonton diajak cerita di komentar |
+| 1 | [Spoken sentence] | [Event, fact, or relationship] |
 
 ### Perlu dicek
 
-- Scene 4: cara database menangani deadlock bisa beda, tergantung database dan konfigurasinya.
+- [Claims requiring verification]
 ```
 
-The "Narasi" column holds exactly what the narrator says, and the subtitles copy it. The "Yang terjadi" column describes the technical event, not shapes, colors, or seconds. It is the source for the visual concept; if a sentence has no event, write the fact or relationship the viewer should understand. This example shows only three scenes; a real script contains all of them. If nothing needs checking, write "Tidak ada".
+The scene sequence is illustrative.
 
-## Reading copy
+Adapt it to the selected narrative structure.
 
-`bacaan.md` is what the user reads while recording. It contains every scene, with the same words as "Narasi" and no tables or technical notes.
+### Script consistency
+
+- Scene numbering must be sequential.
+- Sentence numbering must restart from 1 in every scene.
+- Every spoken sentence must have a corresponding `Yang terjadi` entry.
+- The structure summary must match the actual scenes.
+- Do not include unapproved content.
+
+---
+
+## 7. Reading Copy: bacaan.md
+
+`bacaan.md` is the human narrator's recording reference.
+
+It must contain every spoken sentence from the `Narasi` columns in the exact same order.
+
+Use normal spelling, not TTS phonetic spelling.
+
+Do not include:
+- `Yang terjadi` descriptions.
+- Technical verification notes.
+- Production instructions.
+- Unspoken scene titles as narration.
+
+Use this format:
 
 ```markdown
-# Bacaan: Deadlock
+# Bacaan: [Video Title]
 
 `/` jeda pendek, `//` berhenti sekitar 1 detik, **tebal** = ditekan
 
-**Cara baca:** deadlock = "dedlok", query = "kweri"
+**Cara baca:** [Terms that are easy to mispronounce]
 
 ## Scene 1 - Hook
 
 Pernah kepikiran nggak, / kenapa dua transfer yang jalan barengan / malah bisa **macet**? //
 
-Padahal saldonya cukup, / dan query-nya juga udah bener. //
+Padahal saldonya cukup, / dan query-nya juga udah benar. //
 
 Nah, / penyebabnya bisa jadi yang namanya **deadlock**. //
 ```
 
-- One sentence per paragraph, each ending with `//`. These pauses are used to find the timing.
-- Put `/` where the narrator naturally breathes, and stress at most one word or phrase per sentence.
-- Under "Cara baca", list only terms that are easy to mispronounce. Leave the line out if there are none.
+### Reading rules
 
-## TTS copy
+- One sentence per paragraph.
+- Each sentence ends with `//`.
+- Use `/` at natural breathing points.
+- Use bold to emphasize at most one word or phrase per sentence.
+- Do not force pauses where they disrupt natural speech.
+- Under `Cara baca`, list only terms that are easy to mispronounce.
+- Omit `Cara baca` if there are no such terms.
 
-`tts.md` is what the text-to-speech voice reads. It has the same sentences as "Narasi", but English terms are spelled the way they sound, because the voice reads everything with Indonesian pronunciation. Decide the spellings yourself with the rules below; do not ask the user to choose them.
+The reading copy may contain pronunciation guidance, but must never change the actual words being narrated.
+
+---
+
+## 8. TTS Copy: tts.md
+
+`tts.md` is the input for text-to-speech generation.
+
+It contains the same spoken sentences as the script, in the same order, but may use phonetic spelling for English terms that the selected TTS voice cannot pronounce correctly.
+
+Do not change the actual meaning, words, or sentence order.
+
+Use this format:
 
 ```markdown
-# TTS: Load balancer
+# TTS: [Video Title]
 
-01-3 | Nah, salah satu cara ngatasinnya itu pakai lod balenser.
-02-1 | Bayangin ep lo jalan di satu server.
-04-3 | Salah satu cara baginya namanya rawnd robin, alias digilir satu-satu.
+01-1 | Pernah kepikiran nggak, kenapa dua transfer yang jalan barengan malah bisa macet?
+01-2 | Padahal saldonya cukup, dan kweri-nya juga udah benar.
+01-3 | Nah, penyebabnya bisa jadi yang namanya dedlok.
 ```
 
-One line per sentence: scene number, sentence number, then the text. The example shows only three sentences.
+Format:
+
+`scene-number-sentence-number | spoken text`
+
+Rules:
+
+- One line per sentence, with a two-digit scene number: `01-1`, `01-2`, `02-1`.
+- The numbers must match the `Narasi` tables exactly, or the `voice` command refuses the file.
+
+### Spelling
+
+The voice reads everything with Indonesian pronunciation, so English terms are spelled the way they sound. Decide the spellings yourself with the rules below; do not ask the user to choose them.
 
 For every English word, including common ones such as "app" and "code":
 
@@ -158,20 +481,31 @@ For every English word, including common ones such as "app" and "code":
 - In the dictionary, use the base term in lowercase without prefixes or suffixes, and leave out words that keep their normal spelling. Do not change an existing entry unless the user says it sounds wrong.
 - When the user says a term sounds wrong, fix it in both `tts.md` and the dictionary, so it stays right in later videos.
 
-## Before moving on
+---
 
-1. The structure summary matches the scene details.
+## 9. Before Moving On
+
+Verify that:
+
+1. The structure summary matches the actual scenes.
 2. The closing answers the hook, delivers the takeaway from the brief, and ends with one specific comment question.
-3. The normal situation comes before the problem.
-4. The narration sounds natural when read aloud, and the story is clear without seeing the screen.
-5. `bacaan.md` and `tts.md` have the same sentences and order as the "Narasi" columns.
+3. The story order fits the chosen narrative structure, and every scene follows from the previous one.
+4. The narration sounds natural when read aloud and is clear without seeing the screen.
+5. `bacaan.md` and `tts.md` have the same sentences in the same order as the `Narasi` columns.
 6. Every English word in `tts.md` follows `pengucapan.json` or the spelling rules, and new spellings are in the dictionary.
 
-Show the script and "Perlu dicek", give the paths of `bacaan.md` and `tts.md`, then **stop and wait for the user to approve the script**. Settle "Perlu dicek" items that could change the narration now, because fixing them later means recording again. Once approved, continue with `recording.md`.
+Show the script and `Perlu dicek`, and give the paths of `bacaan.md` and `tts.md`.
 
-## Revisions
+**STOP:** Wait for the user to approve the script.
+
+Once approved, continue with `voice.md`, or with `recording.md` if the user records their own voice.
+
+---
+
+## 10. Revisions
 
 - Change only the requested scenes and those affected by them, then say what changed.
 - If the topic, audience, or takeaway changes, update the brief and get it confirmed first.
 - Update `bacaan.md` and `tts.md` together with the script.
-- A changed script must be approved again. If it was already recorded, name the sentences to record again, then redo the timing before updating the visual concept and code.
+- A changed script must be approved again.
+- If a voice already exists, run `voice` again. For an own recording, name the sentences to record again and redo the timing. Do this before updating the visual concept and code.
