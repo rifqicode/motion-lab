@@ -5,10 +5,10 @@ import {loadFont} from './fonts.ts';
 import {alongLink, clamp01, ICONS, type Style} from './types.ts';
 
 const FONT = 'Patrick Hand';
-const font = loadFont(FONT, 'PatrickHand-Regular.ttf');
+export const font = loadFont(FONT, 'PatrickHand-Regular.ttf');
 
-const C = {paper: '#FAF8F2', ink: '#17181C', mint: '#BDF3CC', green: '#1E9E63', blue: '#3B7DDD', red: '#E2493B', orange: '#D07A0C', gray: '#8D9097'};
-const TINT = {client: '#CFE2FC', service: '#DDD8FA', cache: '#FFE9A8', database: '#C9F0D6', lock: '#FFDDBB', queue: '#FAD3E2'} as const;
+export const C = {paper: '#FAF8F2', ink: '#17181C', mint: '#BDF3CC', green: '#1E9E63', blue: '#3B7DDD', red: '#E2493B', orange: '#D07A0C', gray: '#8D9097'};
+export const TINT = {client: '#CFE2FC', service: '#DDD8FA', cache: '#FFE9A8', database: '#C9F0D6', lock: '#FFDDBB', queue: '#FAD3E2'} as const;
 const ease = Easing.inOut(Easing.sin);
 const pop = Easing.out(Easing.back(1.6));
 const wipe = (age: number, sec: number) => `inset(-10% ${100 - ease(clamp01(age / sec)) * 105}% -30% -5%)`;

@@ -1,4 +1,5 @@
-// Usage: npm run render -- <spec.json> <style> [output-dir]
+// Usage: npm run render -- <video-folder>
+//        npm run render -- <spec.json> <style> [output-dir]
 import {spawnSync} from 'node:child_process';
 import {mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -7,9 +8,21 @@ import {loadSpec, userPath} from './cli.ts';
 import {STYLE_NAMES} from './src/styles/names.ts';
 
 const [specPath, style, outArg] = process.argv.slice(2);
-if (!specPath || !style) {
-  console.error('Usage: npm run render -- <spec.json> <style> [output-dir]');
+if (!specPath) {
+  console.error('Usage: npm run render -- <video-folder>\n       npm run render -- <spec.json> <style> [output-dir]');
   process.exit(2);
+}
+
+if (!style) {
+  // Loaded only here, because Remotion's bundler is slow to import.
+  const {renderContent} = await import('./content.ts');
+  try {
+    console.log(await renderContent(userPath(specPath)));
+    process.exit(0);
+  } catch (error) {
+    console.error(`Render failed; the previous video was not changed.\n${(error as Error).message}`);
+    process.exit(1);
+  }
 }
 
 if (!(STYLE_NAMES as readonly string[]).includes(style)) {

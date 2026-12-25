@@ -6,12 +6,15 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "validate": "node validate.ts",
+    "check": "node check.ts",
     "render": "node render.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test"
   },
   "dependencies": {
+    "@remotion/bundler": "4.0.551",
     "@remotion/cli": "4.0.551",
+    "@remotion/renderer": "4.0.551",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.551",
