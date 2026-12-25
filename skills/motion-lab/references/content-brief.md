@@ -1,48 +1,48 @@
 # Content brief
 
-Diskusi dengan user sampai jelas konten seperti apa yang mau dibuat dan untuk siapa.
+Discuss with the user until it is clear what the content is and who it is for.
 
-**Input:** permintaan user dan `~/.motion-lab/SOUL.md`. Kalau `SOUL.md` belum ada, jalankan `init.md` dulu.
-**Output:** brief yang dikonfirmasi user, di bagian atas `~/.motion-lab/videos/<id>/script.md`.
+**Input:** the user's request and `~/.motion-lab/SOUL.md`. If `SOUL.md` does not exist, run `init.md` first.
+**Output:** a brief confirmed by the user, at the top of `~/.motion-lab/videos/<id>/script.md`.
 
-## Yang harus jelas
+## What must be clear
 
-| Aspek | Bobot | Yang harus jelas |
+| Aspect | Weight | What must be clear |
 | --- | --- | --- |
-| Topik dan angle | 30% | Satu masalah spesifik yang dibahas |
-| Takeaway | 25% | Satu hal yang harus diingat setelah nonton |
-| Alur cerita | 20% | Kondisi normal, masalah, dampak, dan solusi kalau dibahas |
-| Audience | 15% | Dari `SOUL.md`; tanyakan hanya kalau topiknya tidak pas untuk audience itu |
-| Kedalaman | 10% | Istilah yang dijelaskan dan yang dilewati |
+| Topic and angle | 30% | The one specific problem being covered |
+| Takeaway | 25% | The one thing to remember after watching |
+| Story flow | 20% | Normal situation, problem, impact, and the solution if covered |
+| Audience | 15% | From `SOUL.md`; ask only if the topic does not suit that audience |
+| Depth | 10% | Which terms are explained and which are skipped |
 
-Style, bahasa, dan nada diambil dari `SOUL.md` dan tidak ditanyakan lagi. Kalau user minta beda untuk satu video, catat di brief video itu tanpa mengubah `SOUL.md`. Durasi tidak ditanyakan.
+Take style, language, and tone from `SOUL.md` without asking again. If the user wants something different for one video, note it in that video's brief without changing `SOUL.md`. Do not ask about duration.
 
-## Cek kecocokan topik
+## Topic fit
 
-Sebelum menawarkan angle atau alur, cocokkan dengan "Jenis scene" di `script-writer.md`. Tawarkan hanya yang bisa digambar.
+Visuals are made for each video, so topics are not limited to fixed scene types. Check only whether the one problem can be explained in a short narrated video.
 
-Kalau topiknya tidak cocok, jelaskan alasannya dan tawarkan sudut lain yang bisa. Kalau tidak ada, berhenti. Jangan memaksakan topik ke scene yang artinya beda.
+If it is too broad, offer a narrower angle. If nothing fits, explain why and stop.
 
-## Cara menghitung
+## Scoring
 
-- Tiap aspek bernilai nol, setengah, atau penuh. Setengah berarti arahnya sudah ada tapi belum spesifik.
-- Penuh hanya kalau user menjawab atau menyetujuinya. Tebakan sendiri tidak dihitung.
-- Isi `SOUL.md` sudah disetujui user, jadi dihitung penuh.
-- Persentase ini mengukur kelengkapan brief, bukan kualitas video.
+- Each aspect scores zero, half, or full. Half means there is a direction, but it is not specific yet.
+- Full only when the user stated or approved it. Your own guesses do not count.
+- The user already approved `SOUL.md`, so its content counts as full.
+- The percentage measures how complete the brief is, not how good the video will be.
 
-## Cara bertanya
+## How to ask
 
-- Satu pertanyaan per giliran, mulai dari aspek belum jelas yang bobotnya paling besar.
-- Beri 2-4 opsi konkret sesuai topik, dengan dampak tiap opsi. Taruh rekomendasi di urutan pertama. User selalu boleh menjawab bebas.
-- Pakai `AskUserQuestion` kalau tersedia, kalau tidak pakai daftar bernomor.
-- Tampilkan persentase dan aspek yang belum jelas di tiap pertanyaan, lalu hitung ulang setelah dijawab.
-- Jangan menanyakan hal yang sudah jelas dari permintaan awal.
-- Kalau user menjawab "terserah", pakai rekomendasi, sebutkan pilihannya, dan hitung sebagai disetujui.
-- Kalau jawaban bertentangan dengan jawaban sebelumnya, turunkan nilainya dan tanyakan lagi.
-- Kalau user minta langsung lanjut, tampilkan default untuk semua sisa aspek dan minta persetujuan sekali. Disetujui berarti 100%.
-- Lanjutkan sampai 100%.
+- One question per turn, starting with the unclear aspect that has the highest weight.
+- Give 2-4 concrete options for the topic, with the effect of each. Put your recommendation first. The user can always answer freely.
+- Use `AskUserQuestion` when available, otherwise a numbered list.
+- Show the percentage and the unclear aspects with every question, and recalculate after each answer.
+- Do not ask about anything the original request already makes clear.
+- If the user says "up to you" ("terserah"), use the recommendation, state the choice, and count it as approved.
+- If an answer contradicts an earlier one, lower the score and ask again.
+- If the user wants to move on right away, show defaults for all remaining aspects and ask for approval once. Approval means 100%.
+- Continue until 100%.
 
-Contoh:
+Example:
 
 ```text
 Kesiapan brief: 45% · Belum jelas: takeaway, alur cerita, kedalaman
@@ -71,14 +71,14 @@ Apa satu hal yang harus diingat penonton soal cache stampede?
 - **Khusus video ini:** tidak ada
 ```
 
-Kalau solusi tidak dibahas, tulis "Solusi: tidak dibahas".
+If the solution is not covered, write "Solusi: tidak dibahas".
 
-## Menyimpan
+## Saving
 
-1. Tentukan ID dari topik: huruf kecil, angka, dan tanda hubung, diawali huruf atau angka, maksimal 32 karakter. Kalau `~/.motion-lab/videos/<id>/` sudah ada, tanya user: revisi video itu atau pakai ID baru.
-2. Tampilkan brief lengkap beserta ID-nya, lalu **berhenti dan tunggu konfirmasi user**. Brief 100% tetap harus dikonfirmasi.
-3. Setelah dikonfirmasi, simpan ke `~/.motion-lab/videos/<id>/script.md`, lalu lanjut ke `script-writer.md`. Kalau folder itu tidak bisa ditulis, berhenti dan lapor.
+1. Derive an ID from the topic: lowercase letters, digits, and hyphens, starting with a letter or digit, at most 32 characters. If `~/.motion-lab/videos/<id>/` already exists, ask the user whether to revise that video or use a new ID.
+2. Show the full brief with its ID, then **stop and wait for the user to confirm**. A brief at 100% still needs confirmation.
+3. Once confirmed, save it to `~/.motion-lab/videos/<id>/script.md` and continue with `script-writer.md`. If that folder is not writable, stop and report it.
 
-## Perubahan setelah dikonfirmasi
+## Changes after confirmation
 
-Perbarui aspek yang berubah dan aspek lain yang terdampak, lalu minta konfirmasi ulang. Jangan mengulang diskusi dari awal.
+Update the changed aspect and any others it affects, then ask for confirmation again. Do not restart the discussion.

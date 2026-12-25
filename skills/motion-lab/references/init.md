@@ -1,28 +1,28 @@
 # Init
 
-Membuat `~/.motion-lab/SOUL.md`, yaitu identitas channel yang dipakai di semua video.
+Creates `~/.motion-lab/SOUL.md`, the channel identity used by every video.
 
-Jalankan kalau file itu belum ada, atau saat user minta mengubah identitas channel. Kalau file sudah ada tapi ada bagian yang kosong atau style-nya tidak dikenal engine, tanyakan bagian itu saja.
+Run this when the file does not exist, or when the user asks to change the channel identity. If the file exists but a section is empty or its style is unknown to the engine, ask about that section only.
 
-## Yang ditanyakan
+## What to ask
 
-Tiap bagian bernilai 20%.
+Each section is worth 20%.
 
-| Bagian | Yang harus jelas |
+| Section | What must be clear |
 | --- | --- |
-| Style visual | Satu nama style dari `engine/src/styles/names.ts`. Rekomendasi: `doodle` |
-| Audience utama | Siapa penontonnya dan apa yang sudah mereka pahami |
-| Bahasa dan nada | Bahasa, sapaan, dan seberapa santai |
-| Pola pembuka dan penutup | Kalimat yang dipakai berulang di awal dan akhir video |
-| Hal yang dihindari | Kata, gaya, atau topik. Dianggap terisi kalau user bilang tidak ada |
+| Style visual | One theme name from `THEME_NAMES` in `engine/src/kit/defineVideo.ts`. Recommend `doodle`, the only one with a presenter |
+| Audience utama | Who watches, and what they already understand |
+| Bahasa dan nada | Language, form of address, and how casual it is |
+| Pola pembuka dan penutup | Sentences reused at the start and end of every video |
+| Hal yang dihindari | Words, styles, or topics. Counts as filled when the user says there are none |
 
-Durasi tidak ditanyakan, karena panjang video mengikuti isi.
+Do not ask about duration; the length of a video follows its content.
 
-## Cara bertanya
+## How to ask
 
-- Ikuti "Cara menghitung" dan "Cara bertanya" di `content-brief.md`, dengan bagian dan bobot di atas.
-- Untuk style visual, cari MP4 contoh di `engine/out/*/<style>.mp4` dan berikan path-nya kalau ada. Kalau tidak ada, jelaskan bedanya dengan singkat. Jangan render contoh tanpa diminta.
-- Untuk pola pembuka dan penutup, tawarkan contoh kalimat jadi yang sesuai dengan nada pilihan user.
+- Follow "Scoring" and "How to ask" in `content-brief.md`, with the sections and weights above.
+- For the visual style, look for sample MP4s at `~/.motion-lab/videos/*/<style>.mp4` and give their paths if there are any. Otherwise, briefly describe the differences. Do not render samples unless asked.
+- For the opening and closing patterns, offer complete example sentences in the tone the user chose.
 
 ## Format
 
@@ -51,10 +51,10 @@ Bahasa Indonesia santai, pakai "gue". Istilah teknis tetap English.
 Tidak ada
 ```
 
-## Menyimpan
+## Saving
 
-1. Tampilkan isi lengkap `SOUL.md`, lalu **berhenti dan tunggu konfirmasi user**. Sebelum itu jangan menulis file apa pun.
-2. Setelah dikonfirmasi, simpan ke `~/.motion-lab/SOUL.md`. Kalau folder itu tidak bisa ditulis, berhenti dan lapor. Jangan pindah lokasi.
-3. Lanjutkan permintaan awal user, misalnya diskusi konten.
+1. Show the full content of `SOUL.md`, then **stop and wait for the user to confirm**. Do not write any file before that.
+2. Once confirmed, save it to `~/.motion-lab/SOUL.md`. If that folder is not writable, stop and report it. Do not pick another location.
+3. Continue with the user's original request, such as the content discussion.
 
-Kalau `SOUL.md` diubah, ubah hanya bagian yang diminta. Perubahannya berlaku untuk video berikutnya; video lama tidak dirender ulang otomatis.
+When editing an existing `SOUL.md`, change only what was asked. Changes apply to future videos; old videos are not rendered again automatically.

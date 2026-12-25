@@ -1,5 +1,4 @@
-import {SAFE} from '../scenes/layout.ts';
-import {sceneRanges} from '../spec/timing.ts';
+import {sceneRanges} from './timing.ts';
 import {readingWarnings, type SceneDef} from './defineVideo.ts';
 
 /** left, top, right, bottom on the 1080 x 1920 grid. */
@@ -23,7 +22,8 @@ export type Problem = {level: 'error' | 'warning'; where?: string; message: stri
 
 export const PROBE_PREFIX = 'MOTION-LAB-CHECK ';
 const SCREEN: Rect = [0, 0, 1080, 1920];
-const SAFE_RECT: Rect = [SAFE.x, SAFE.y, SAFE.x + SAFE.w, SAFE.y + SAFE.h];
+// Conservative margins that keep text clear of the Shorts/Reels/TikTok UI.
+const SAFE_RECT: Rect = [150, 260, 930, 1440];
 const EVERY_SEC = 0.5;
 // A position must stay wrong for about two samples, so text that only passes by is not reported.
 const STEADY_SEC = 0.4;

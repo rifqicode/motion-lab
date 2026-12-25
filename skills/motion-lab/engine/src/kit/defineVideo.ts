@@ -1,7 +1,7 @@
 import type {FC} from 'react';
-import {readingSec} from '../spec/timing.ts';
+import {readingSec} from './timing.ts';
 
-export const THEME_NAMES = ['doodle'] as const;
+export const THEME_NAMES = ['doodle', 'blueprint', 'whiteboard'] as const;
 export type ThemeName = (typeof THEME_NAMES)[number];
 
 /** On-screen text and when it appears, in seconds from the start of its scene. */

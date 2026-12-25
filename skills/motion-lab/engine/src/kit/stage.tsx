@@ -2,7 +2,7 @@ import type {CSSProperties, ReactNode} from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import {FitText} from '../styles/FitText.tsx';
 import type {Box, CharacterProps} from '../styles/types.ts';
-import {sinceLatest, speechLevel} from '../spec/timing.ts';
+import {sinceLatest, speechLevel} from './timing.ts';
 import type {TextCue} from './defineVideo.ts';
 import {ease, progress} from './motion.ts';
 import {useTheme} from './themes.ts';
@@ -53,7 +53,7 @@ export const Presenter = ({id = 'presenter', texts = [], pose = 'talk', x = 540,
 }) => {
   const now = useSeconds();
   const {Character} = useTheme();
-  if (now < enterSec || now >= leaveSec + LEAVE_SEC) return null;
+  if (!Character || now < enterSec || now >= leaveSec + LEAVE_SEC) return null;
   const sink = progress(now, leaveSec, LEAVE_SEC, ease.smooth) * (floorY - y + 240 * scale);
   return (
     <g data-presenter="">

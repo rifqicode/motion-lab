@@ -1,11 +1,11 @@
 import type {ReactNode} from 'react';
-import {ICONS, type Box, type IconProps, type PacketProps} from '../styles/types.ts';
+import {ICONS, type Box, type IconKind, type PacketProps} from '../styles/types.ts';
 import {drawn, mix, type Point} from './motion.ts';
 import {useTheme} from './themes.ts';
 
 // Optional SVG objects for inside a Canvas. Anything only one video needs belongs in that video.
 
-export const Icon = ({kind, x, y, size = 120, color, tint = true}: {kind: IconProps['kind']; x: number; y: number; size?: number; color?: string; tint?: boolean}) => {
+export const Icon = ({kind, x, y, size = 120, color, tint = true}: {kind: IconKind; x: number; y: number; size?: number; color?: string; tint?: boolean}) => {
   const {colors, tints} = useTheme();
   return (
     <g transform={`translate(${x} ${y}) scale(${size / 100})`}>
@@ -16,9 +16,9 @@ export const Icon = ({kind, x, y, size = 120, color, tint = true}: {kind: IconPr
 };
 
 /** A request or answer on its way. */
-export const Packet = ({scale = 1, x, y, ...rest}: Omit<PacketProps, 'id'> & {scale?: number}) => {
+export const Packet = ({scale = 1, x, y, ...rest}: PacketProps & {scale?: number}) => {
   const Themed = useTheme().Packet;
-  return <g transform={`translate(${x} ${y}) scale(${scale})`}><Themed id="packet" x={0} y={0} {...rest} /></g>;
+  return <g transform={`translate(${x} ${y}) scale(${scale})`}><Themed x={0} y={0} {...rest} /></g>;
 };
 
 /** Curved when bend is not 0: the distance of the middle from the straight line. */

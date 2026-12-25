@@ -1,0 +1,14 @@
+{
+  "app": "ep",
+  "code": "kod",
+  "health check": "helt cek",
+  "load balancer": "lod balenser",
+  "project": "projek",
+  "request": "rikues",
+  "response": "rispons",
+  "round robin": "rawnd robin",
+  "setting": "seting",
+  "setup": "setap",
+  "single point of failure": "singgel poin of feilyer",
+  "traffic": "trefik"
+}

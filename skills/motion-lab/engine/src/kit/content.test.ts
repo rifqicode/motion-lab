@@ -71,6 +71,14 @@ describe('video folder', {concurrency: 2}, () => {
     assert.match(output, /no problems/);
   });
 
+  for (const theme of ['blueprint', 'whiteboard']) {
+    test(`check accepts the same video in ${theme}`, async () => {
+      const {status, output} = await run('check', videoFolder(theme, GOOD.replace("theme: 'doodle'", `theme: '${theme}'`)));
+      assert.equal(status, 0, output);
+      assert.match(output, /no problems/);
+    });
+  }
+
   test('check names the scene of every kind of problem', async () => {
     const {status, output} = await run('check', videoFolder('bad', BAD));
     assert.equal(status, 1);

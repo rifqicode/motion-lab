@@ -13,17 +13,6 @@ export const sceneRanges = (scenes: Timed[], fps: number) => {
 export const totalFrames = (scenes: Timed[], fps: number) =>
   sceneRanges(scenes, fps).reduce((sum, range) => sum + range.durationInFrames, 0);
 
-export const TRAVEL_SEC = 0.85;
-
-/** Time a request takes per edge; a longer path moves faster. */
-export const hopSec = (hops: number) => (hops === 1 ? TRAVEL_SEC : 0.5);
-
-/** Cues in playback order with scene-relative frames; ties keep spec order. */
-export const cueFrames = <T extends {atSec: number}>(cues: T[], fps: number, durationInFrames: number) =>
-  cues
-    .map((cue) => ({...cue, frame: Math.min(Math.round(cue.atSec * fps), durationInFrames - 1)}))
-    .sort((a, b) => a.atSec - b.atSec);
-
 /** Seconds since the latest text started; Infinity before the first one. */
 export const sinceLatest = (texts: {atSec: number}[], nowSec: number) =>
   texts.reduce((min, {atSec}) => (nowSec >= atSec ? Math.min(min, nowSec - atSec) : min), Infinity);

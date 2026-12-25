@@ -1,6 +1,6 @@
 import video from 'motion-lab-content';
 import {AbsoluteFill, Composition, registerRoot, Sequence, useCurrentFrame} from 'remotion';
-import {sceneRanges, totalFrames} from '../spec/timing.ts';
+import {sceneRanges, totalFrames} from './timing.ts';
 import type {Outline} from './check.ts';
 import type {ThemeName} from './defineVideo.ts';
 import {CrashCatcher, Probe} from './Probe.tsx';

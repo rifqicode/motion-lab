@@ -14,3 +14,6 @@ export const loadFont = (family: string, file: string, descriptors?: FontFaceDes
     })
     .catch((error) => cancelRender(new Error(`Cannot load font ${file}: ${error}`)));
 };
+
+// Shared by the hand-drawn themes.
+export const patrickHand = loadFont('Patrick Hand', 'PatrickHand-Regular.ttf');
