@@ -17,190 +17,128 @@ Run only this stage for: $ARGUMENTS
 
 1. Read `../motion-lab/SKILL.md` for the shared rules.
 2. Follow this guide and "Updating channel identity" in `../motion-lab/SKILL.md`, including approval before saving.
-3. Stop when `SOUL.md` is saved. Name the next command: `/motion-lab:content-brief <topic>`.
+3. Stop when `SOUL.md`, and any new style preset, is saved. Name the next command: `/motion-lab:content-brief <topic>`.
 
 ## Guide
 
-Creates `~/.motion-lab/SOUL.md`, the channel identity used by every video: who it is for and how it speaks. How it looks belongs in `STYLE.md`, see `../style/SKILL.md`.
+Creates `~/.motion-lab/SOUL.md`, the channel identity of every video: who it is for and how it speaks. Looks belong in `STYLE.md` (`../style/SKILL.md`); if `SOUL.md` has sections about looks, offer to move them into a style preset and remove them after approval.
 
-Run this when the file does not exist, or when the user asks to change the channel identity. If the file exists but a required section is empty, ask about that section only.
-
-## Sections
-
-Required, 25% each:
-
-- Audience utama
-- Bahasa dan nada
-- Pola pembuka dan penutup
-- Hal yang dihindari
-
-Optional: Posisi channel, Suara narator, Style default. Offer them once when creating a new `SOUL.md` and leave out the ones the user does not need. Without them, `SOUL.md` is still complete.
-
-Do not ask about duration; the length of a video follows its content. Visual preferences do not belong here. If an existing `SOUL.md` has sections about looks, offer to move their content into a style preset (`../style/SKILL.md`) and remove them after approval.
+Run it when the file is missing or the user wants a change. If only a required section is empty, ask about that one. A new file also goes through "Visual preference".
 
 ## How to ask
 
 These rules also apply to `../style/SKILL.md`.
 
-- Ask one question per turn, starting with the emptiest required section.
-- Give 2-4 concrete options, the recommended one first, with the effect of each. The user may always answer in their own words.
-- Score each section as in "Scoring" of `../content-brief/SKILL.md`, and show `Kesiapan: XX% · Belum jelas: [sections]`.
-- A vague answer such as "yang modern aja" does not fill a section. Ask a follow-up that turns it into something concrete.
-- "Terserah" means use the recommendation. Say which one that is and count it as approved.
-- If the user wants to move on, propose defaults for all remaining sections in one message and let them approve them at once.
-- The user may give a reference, such as an image, link, or channel name. Translate it into concrete traits and have the user confirm them. If you cannot open it, say so and ask them to describe it. Do not guess what it contains.
-- Do not ask what the user already answered.
+- Act as a consultant: the user decides, you help them think. One open question per turn, emptiest required section first.
+- No default, recommended, or preselected answer, and no option menu up front. If the user is stuck or asks, give contrasting examples with the trade-off of each, in no order of preference. Give your own opinion only when asked.
+- Show `Kesiapan: XX% · Belum jelas: [sections]`, scoring each section zero, half (not specific), or full (stated or approved by the user).
+- A vague answer ("yang modern aja") does not fill a section; follow up until it is concrete.
+- "Terserah" does not fill a section; narrow it down with a concrete situation or contrast.
+- If the user wants to move on, leave optional sections out. Required ones still need their answer; do not invent it.
+- Turn a reference (image, link, channel) into concrete traits and confirm them. If you cannot open it, ask for a description; do not guess.
+- Do not ask what is already answered.
+- Do not stop at labels. Ask through concrete situations and contrasting examples (sample sentences, sample scenes), then follow up on why the user picked one. Listed possibilities are for your own preparation, not a list to read out.
+- A section may take several questions. It is full only when two different writers would make the same decision from it.
 
-## Questions per section
+## Sections
 
-### Audience utama
+Cover every point under "Must be clear", usually one question per point. Derive questions and examples from the user's own niche.
 
-- **Must be clear:** who watches, what they already understand, and what they struggle with or want to learn.
-- **Ask:** "Penonton utama channel ini siapa?"
-  1. (Rekomendasi) Backend engineer junior-menengah: konsep dijelaskan dari masalah nyata.
-  2. Senior yang pegang production: dasar dilewati, fokus ke trade-off.
-  3. Pemula atau mahasiswa: banyak analogi, istilah dijelaskan.
-- **Strong:** "Backend engineer 1-3 tahun yang sudah bisa bikin API tapi belum pernah menangani traffic tinggi."
-- **Weak:** "Developer."
-- **Follow-up:** "Developer yang mana? Apa yang sudah mereka kuasai, dan apa yang masih bikin mereka bingung?"
+| Section | Must be clear | Ask about |
+| --- | --- | --- |
+| Channel positioning | Field and point of view; what the channel explains; 3-6 focus areas; what it gives beyond the obvious "what and how" | Why someone would follow this channel and not another; topics that belong and topics that do not |
+| Primary audience (required) | Who watches; what they already master; what they are not used to yet; what they want to get; what not to assume about them | A recent moment where a viewer got stuck; what needs no explanation |
+| Language and tone (required) | Language, form of address, how casual, technical terms, sentence style, how to stay accurate without feeling heavy | The same two sentences written in different tones |
+| Narrative character | How the narrator comes across, what it must not become, pauses and pace | A narrator the user enjoys or cannot stand, and why |
+| Opening and closing patterns (required) | Fixed patterns, or free and decided per video in the brief | What the viewer should think or do afterwards |
+| Storytelling principles | What moves a video forward; what usually starts it; which techniques may be used; what must not be forced | One topic of the user's, told two ways |
+| Content principles | How deep to go; what must come with any claim or recommendation; how fact, assumption, and opinion are separated; how far to simplify; how abstract ideas are made concrete | A statement in this niche that the user finds misleading or oversimplified |
+| Things to avoid (required) | Off-limit words, topics, claims, approaches; "None" counts | What makes the user skip a video in this niche |
+| Target duration | Usual length, and when it may change; else each brief sets its own | How much one video should carry |
+| Narrator voice | `TTS` with a voice name (such as `M1`), or `rekam sendiri` | Text-to-speech times the video automatically; an own recording needs manual timing and renders a silent MP4 |
+| Style default | Name of a preset | See "Visual preference" |
 
-### Bahasa dan nada
+The four required sections decide whether an existing file is complete. For a new file, ask every section and count them equally in `Kesiapan`.
 
-- **Must be clear:** language, how the narrator refers to themselves and the viewer, how casual, and how technical terms are treated.
-- **Ask:** "Naratornya mau ngomong seperti apa?"
-  1. (Rekomendasi) Indonesia semi-santai, "saya" dan "kamu": akrab tapi tetap rapi.
-  2. Indonesia santai, "gue" dan "lo": seperti ngobrol di tongkrongan.
-  3. Indonesia formal: seperti materi kelas.
-- **Strong:** "Indonesia santai, pakai 'gue', istilah teknis tetap English, tanpa bahasa gaul berlebihan."
-- **Weak:** "Yang modern aja."
-- **Follow-up:** "Modern yang mana: santai seperti ngobrol sama teman kantor, atau ringkas dan lugas seperti dokumentasi?"
+## Visual preference
 
-### Pola pembuka dan penutup
+Ask before drafting `SOUL.md`; never pick a style from the audience or tone alone.
 
-- **Must be clear:** recurring patterns for the start and end of a video. The wording may adapt to each story.
-- **Ask:** "Video biasanya dibuka dan ditutup bagaimana?" Offer complete example sentences in the chosen tone.
-  1. (Rekomendasi) Buka dengan kejadian production, tutup dengan trade-off.
-  2. Buka dengan anggapan yang keliru, tutup dengan cara pandang baru.
-  3. Buka dengan pertanyaan inti, tutup dengan rangkuman.
-- **Strong:** "Buka dengan kejadian nyata seperti 'Jam 2 pagi, database lo tiba-tiba penuh', tutup dengan biaya solusinya."
-- **Weak:** "Yang bikin penasaran."
-- **Follow-up:** "Penasaran karena masalahnya terasa dekat, atau karena klaimnya mengejutkan? Pilih contoh kalimat yang paling cocok."
+1. Ask for a reference first (channel, video, image, or "no reference").
+2. Ask one question each about: mood; light or dark and accent colors; how diagrams and objects are drawn; how things move; how much text is on screen. Ask the user to describe the scene they imagine.
+3. Read the `STYLE.md` of every preset (locations in `../style/SKILL.md`). Offer the closest ones, saying what matches and what differs: use it as is, adjust it into a new preset, create a new one, or no default.
+4. For an adjusted or new preset, follow "Filling in STYLE.md" in `../style/SKILL.md`, reusing these answers. Save it to `~/.motion-lab/styles/<name>/` with its `fonts/`; leave `style.tsx` to the code stage.
 
-### Hal yang dihindari
-
-- **Must be clear:** words, topics, claims, or editorial approaches that are off limits. "Tidak ada" also fills it.
-- **Ask:** "Ada yang tidak boleh muncul?"
-  1. (Rekomendasi) Clickbait, angka tanpa sumber, dan solusi tanpa trade-off.
-  2. Hanya clickbait.
-  3. Tidak ada.
-- **Strong:** "Tidak pakai '99% developer nggak tau', tidak menyebut angka performa tanpa sumber."
-- **Weak:** "Yang jelek-jelek."
-- **Follow-up:** "Konten seperti apa yang pernah bikin lo males nonton?"
-
-### Posisi channel (optional)
-
-- **Must be clear:** what the channel is about, the value for viewers, and what makes it distinct.
-- **Ask:** "Apa yang bikin orang follow channel ini?"
-  1. (Rekomendasi) Kasus production dan keputusan desainnya.
-  2. Konsep fundamental yang dijelaskan secara visual.
-  3. Perbandingan teknologi dan kapan memakainya.
-- **Strong:** "Menjelaskan trade-off system design dari kasus production, bukan sekadar definisi."
-- **Weak:** "Channel edukasi teknologi."
-- **Follow-up:** "Banyak channel edukasi teknologi. Apa yang penonton dapat di sini tapi tidak di tempat lain?"
-
-### Suara narator (optional)
-
-- **Must be clear:** `TTS` with a voice name, or `rekam sendiri`. Without this section, videos use TTS with voice `M1`.
-- **Ask:** "Narasinya pakai suara apa?"
-  1. (Rekomendasi) TTS `M1`: timing otomatis.
-  2. TTS suara lain.
-  3. Rekam sendiri: timing ditulis manual dan MP4 tanpa suara.
-- **Strong:** "TTS M1."
-- **Weak:** "Suara yang enak."
-- **Follow-up:** "Mau dicoba dulu dengan M1, atau lo mau rekam sendiri?"
-
-### Style default (optional)
-
-- **Must be clear:** the name of an existing preset, listed as in "Choosing a style" of `../style/SKILL.md`.
-- **Ask:** "Preset style mana yang jadi default?" Describe each preset from its "Mood dan kesan".
-  1. (Rekomendasi) The preset that fits the audience and tone best.
-  2. Other presets.
-  3. Tanpa default: dipilih di setiap video.
-- **Strong:** "doodle."
-- **Weak:** "Yang keren."
-- **Follow-up:** "Lebih ke catatan santai, gambar teknik yang presisi, atau papan tulis pengajar?"
+Only the preset name goes into `SOUL.md`, under `Style default`.
 
 ## Template
 
 ```markdown
 # SOUL
 
-## Audience utama
+## Channel positioning
 
-[Who, what they know, what they want to learn]
+[Field and point of view, in one line]
 
-## Bahasa dan nada
+[What the channel explains]
 
-[Language, form of address, how casual]
+Focus:
+- [Area]
 
-## Pola pembuka dan penutup
+[What the content gives beyond "what and how"]
 
-- Pembuka: [pattern]
-- Penutup: [pattern]
+## Primary audience
 
-## Hal yang dihindari
+[Who]
 
-[List, or "Tidak ada"]
-```
+[What they already master, and what they are not used to yet]
 
-Add the optional sections below these, with their names as headings.
+[What they want to understand or be able to do]
 
-## Example
+[What not to assume about them]
 
-```markdown
-# SOUL
+## Language and tone
 
-## Audience utama
+- [Language, form of address, technical terms, sentence style]
 
-Backend engineer junior-menengah yang sudah pernah membuat API, tapi belum pernah menangani traffic tinggi.
+## Narrative character
 
-## Bahasa dan nada
+- [Trait, and its limit]
 
-Bahasa Indonesia santai, pakai "gue" dan "lo". Istilah teknis tetap English.
+## Opening and closing patterns
 
-## Pola pembuka dan penutup
+- Opening: [pattern, or free and decided per video]
+- Closing: [pattern, or free and decided per video]
 
-- Pembuka: kejadian production, misalnya "Jam 2 pagi, database lo tiba-tiba penuh."
-- Penutup: trade-off, misalnya "Cepat iya, tapi data lo bisa basi."
+## Storytelling principles
 
-## Hal yang dihindari
+[How a video develops, usual starting points, optional techniques, what not to force]
 
-- Clickbait dan klaim lebay.
-- Angka performa tanpa sumber.
+## Content principles
 
-## Posisi channel
+- [Rule for depth, claims, accuracy, or examples]
 
-Menjelaskan keputusan system design dari kasus production, lengkap dengan biayanya.
+## Things to avoid
 
-## Suara narator
+- [Item, or "None"]
 
-TTS, M1
+## Target duration
+
+[Usual length, and when it may change]
+
+## Narrator voice
+
+[TTS: voice name, or rekam sendiri]
 
 ## Style default
 
-doodle
+[Preset name]
 ```
+
+The headings are fixed; everything under them comes from the user's answers. Leave out an optional section the user skipped.
 
 ## Saving
 
-1. Show the full content of `SOUL.md`, then **STOP** and wait for the user to approve it. Do not write any file before that.
-2. Once approved, save it to `~/.motion-lab/SOUL.md`. If that folder is not writable, stop and report it. Do not pick another location.
-3. Continue with the user's original request.
+Show the full `SOUL.md`, then **STOP** for approval before writing any file. Save it to `~/.motion-lab/SOUL.md`; if that fails, report it and do not pick another place. Then continue with the user's request.
 
-When editing an existing `SOUL.md`, change only what was asked. Changes apply to future videos.
-
-## Principles
-
-- `SOUL.md` holds stable decisions that apply to many videos. Decisions for one video belong in its brief.
-- Keep the audience focused. An audience that is too broad gives no direction.
-- Only update `SOUL.md` when the user explicitly asks to change the channel identity.
+When editing, change only what was asked. `SOUL.md` holds decisions for many videos; one-video decisions go in the brief. Changes apply to future videos.

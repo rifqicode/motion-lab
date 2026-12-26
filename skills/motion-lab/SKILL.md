@@ -5,210 +5,101 @@ description: 'Creates short vertical tech explainer videos (MP4, 9:16) from a to
 
 # motion-lab
 
-Turns a topic into a short explainer video through a collaborative, staged production workflow.
+Turns a topic into a short explainer video in stages. Every video has its own code, visuals, and style.
 
-Every video has its own code, visuals, and style. The user's preferences live in two documents: `SOUL.md` (who the channel is for and how it speaks) and `STYLE.md` (how a video looks, saved as presets). The engine provides tools, validation, and rendering.
-
-`<plugin-root>` below refers to the folder two levels above the folder containing this `SKILL.md`.
-
-The `engine/` and `presets/` directories are in `<plugin-root>`. Each stage has its guide in a sibling skill folder; paths starting with `../` are relative to the folder containing this `SKILL.md`.
-
-Read each stage's stage guide only when that stage begins. Do not read all stage guides upfront.
+`<plugin-root>` is two levels above the folder of this file; `engine/` and `presets/` are there. Paths starting with `../` are relative to this file's folder.
 
 ## Language
 
-The stage guides are written in English, but the output language depends on the user and channel identity.
-
-- Talk to the user in the language they use.
-- Write narration and on-screen text in the language and tone defined in `SOUL.md`.
-- Keep the headings and field names of `SOUL.md`, `STYLE.md`, `script.md`, `bacaan.md`, and `tts.md` exactly as defined in their templates.
-- Write the content inside those sections in the user's language.
-- Keep technical terms in their commonly recognized form unless the channel's language conventions require otherwise.
+- Talk to the user in their language.
+- Write narration and on-screen text in the language and tone of `SOUL.md`; keep technical terms in their usual form.
+- Keep the headings and field names of `SOUL.md`, `STYLE.md`, `script.md`, `bacaan.md`, and `tts.md` exactly as in their templates; write their content in the user's language.
 
 ## User data
 
-All video production data is stored under `~/.motion-lab/`, not in the plugin folder or the currently open project.
+All video data is under `~/.motion-lab/`, never in the plugin folder or the open project.
 
 ```text
 ~/.motion-lab/
   SOUL.md                  channel identity
-  config.json              location of the TTS installation, written by tts:setup
+  config.json              TTS installation, written by tts:setup
   styles/<name>/           the user's style presets: STYLE.md, style.tsx, fonts/
   videos/<id>/
     script.md              brief, script, visual concept, and timing of an own recording
-    bacaan.md              reading copy of the narration
-    tts.md                 text-to-speech narration copy
-    voice/                 one audio file per sentence, made by the voice command
-    voice.wav              voice-over made by the voice command
-    voice.json             timing of that voice-over; the engine reads it
-    voice.<ext>            or the user's own recording: wav, m4a, or mp3, without voice.json
-    STYLE.md               visual preferences of this video
-    style.tsx              their implementation
-    fonts/                 font files of the style, with their licenses
+    bacaan.md              reading copy
+    tts.md                 text-to-speech copy
+    voice/                 one audio file per sentence
+    voice.wav, voice.json  voice-over and its timing, made by the voice command
+    voice.<ext>            or the user's own recording (wav, m4a, mp3), without voice.json
+    STYLE.md, style.tsx, fonts/
     Video.tsx              video entry point; may be split into more files
-    assets/                assets used by this video only (optional)
-    video.mp4              rendered video
-
-<plugin-root>/
-  skills/<stage>/SKILL.md
-  engine/
-  presets/<name>/          built-in style presets, only read
+    assets/                optional
+    video.mp4
 ```
-
-Do not save video-specific files in the plugin folder or the currently open project.
 
 ## Workflow
 
-### Creating a new video
+Read a stage's guide only when that stage begins.
 
-Follow these stages in order:
+| Stage | Guide | STOP: wait for the user to |
+| --- | --- | --- |
+| 1. Channel identity, only if `SOUL.md` is missing or incomplete | `../init/SKILL.md` | approve `SOUL.md` |
+| 2. Content brief | `../content-brief/SKILL.md` | confirm the brief |
+| 3. Script, `bacaan.md`, `tts.md` | `../script/SKILL.md` | approve the script |
+| 4. Voice and timing (text-to-speech) | `../voice/SKILL.md` | approve the voice |
+| 4. Own recording, only if the user wants their own voice | `../voice/recording.md` | provide it, or accept estimated timing |
+| 5a. Style | `../style/SKILL.md` | approve `STYLE.md` |
+| 5b. Visual concept | `../visual-concept/SKILL.md` | approve the concept |
+| 6. Code; `check` must pass; offer `studio` | `../code/SKILL.md` | |
+| 7. Render and handover | `../render/SKILL.md` | review the video |
 
-1. **Channel identity**
-   - Read `~/.motion-lab/SOUL.md`.
-   - If it is missing or incomplete, follow `../init/SKILL.md`.
-   - If it already exists and is complete, use it as the channel's editorial and language reference.
+After the video is approved, offer to save a new or adjusted style as a preset.
 
-2. **Content brief**
-   - Follow `../content-brief/SKILL.md` until the brief reaches 100%.
-   - The brief must clearly establish the topic, audience, content angle, and takeaway.
-   - **STOP:** Wait for the user to confirm the brief.
+## Revisions
 
-3. **Script, reading copy, and TTS copy**
-   - Follow `../script/SKILL.md`.
-   - Produce the narration script, `bacaan.md`, and `tts.md` as defined in the guide.
-   - **STOP:** Wait for the user to approve the script.
-
-4. **Voice and timing**
-   - Default: text-to-speech. Follow `../voice/SKILL.md`.
-   - Only if the user wants to use their own voice, in `SOUL.md` or for this video: follow `../voice/recording.md` instead.
-   - **STOP:** Wait for the user to approve the generated voice, or to provide their recording. With an own recording, they may explicitly choose to continue with estimated timing.
-
-5. **Visual concept**
-   - First choose the style of this video, following `../style/SKILL.md`, so that the video folder has an approved `STYLE.md`.
-   - Follow `../visual-concept/SKILL.md`.
-   - Design the visual storytelling based on the approved script, voice timing, audience, channel identity, and style.
-   - **STOP:** Wait for the user to approve the visual concept.
-
-6. **Video implementation**
-   - Follow `../code/SKILL.md`.
-   - Implement the approved visual concept in the video's own directory.
-   - Run the engine's validation command and resolve all errors.
-   - Offer `studio`, so the user can play the video before it is rendered.
-   - Do not render while validation reports errors.
-
-7. **Render and handover**
-   - Render the video after validation passes.
-   - Follow "Render handover" in `../render/SKILL.md`.
-   - **STOP:** Wait for the user's review.
-   - Once the user approves the video, and its style is new or adjusted, offer to save it as a preset (`../style/SKILL.md`).
-
-### Revising an existing video
-
-Before changing an existing video:
-
-1. Identify the video directory under `~/.motion-lab/videos/`.
-2. Read its `script.md`, `STYLE.md`, and `Video.tsx`.
-3. Read additional files only when needed to understand the requested change.
-4. Identify the earliest production stage affected by the request.
-5. Follow that stage's stage guide and all relevant downstream stages.
-
-Use this table to determine where to resume:
+Find the video in `~/.motion-lab/videos/` (if unclear, list them and ask). Read its `script.md`, `STYLE.md`, and `Video.tsx`, then resume at the earliest affected stage:
 
 | Requested change | Start from |
 | --- | --- |
-| Topic, audience, angle, or takeaway | Content brief |
+| Topic, audience, angle, takeaway, target duration | Content brief |
 | Narration or story order | Script |
-| Only the voice, pronunciation, or recording | Voice and timing |
-| Visual approach, layout, or scene composition | Visual concept |
-| Style of this video, such as colors, font, or background | Style (`../style/SKILL.md`), then visual concept and code |
-| Visual bugs, animation, or implementation details | Code |
-| Channel-wide identity | Channel identity |
+| Voice, pronunciation, or recording | Voice and timing |
+| Visual approach, layout, composition | Visual concept |
+| Colors, font, background, other style | Style, then visual concept and code |
+| Visual bugs, animation, implementation | Code |
+| Channel identity | Updating channel identity |
 | Presets or the default style | Updating a style |
-
-Do not repeat unaffected stages unnecessarily.
-
-All downstream stages affected by a change must be revisited in order. Respect their approval gates.
-
-If it is unclear which video the user means, list the available directories under `~/.motion-lab/videos/` and ask the user to identify the intended video.
-
-#### Legacy videos
-
-Videos that only contain a `spec.json` were created with a previous engine and cannot be rendered again directly.
-
-To revise one, use its existing `script.md` as the source of truth and create a new `Video.tsx` under a new video ID.
-
-A `Video.tsx` that does not pass a `style` to `defineVideo` is also from a previous engine. Choose a style for it and update its code.
-
-Do not overwrite or delete the legacy video or its MP4.
-
-### Updating channel identity
-
-When the user wants to create or change the channel identity:
-
-1. Read the existing `~/.motion-lab/SOUL.md`, if available.
-2. Follow `../init/SKILL.md`.
-3. Preserve existing values unless the user explicitly requests changes.
-4. Show the proposed changes and wait for approval.
-5. Save the updated `SOUL.md` only after approval.
-
-Channel identity changes apply to future production decisions. They do not automatically modify existing videos.
-
-### Updating a style
-
-When the user wants to create or change a preset, follow `../style/SKILL.md`. To change the default style, update `Style default` in `SOUL.md` as described above.
-
-Existing videos keep their own copy of the style. Changing one of them is a separate video revision.
-
-## Execution rules
-
-### Stage prerequisites
-
-Before starting any production stage:
-
-1. Read that stage's stage guide.
-2. Verify that all required inputs from previous stages exist.
-3. Verify that required inputs are approved or finalized.
-4. Resolve missing or incomplete information before proceeding.
-
-The visual concept needs the video's approved `STYLE.md`. The code stage also needs the approved visual concept; it writes `style.tsx` if the video does not have one yet.
-
-Never assume a stage is complete just because its output file exists.
-
-A file may contain an unfinished draft, an outdated version, or content that has not been approved.
-
-Use the actual file contents and the user's latest decisions as the source of truth.
 
 ### Change impact
 
-When the user requests a revision, determine which downstream stages are affected.
+Revisit every affected downstream stage in order, with its approval. Never silently reuse outdated outputs.
 
-Examples:
+- Brief or script changes can affect everything after them. A changed script needs new `bacaan.md`, `tts.md`, and voice or recording.
+- Voice changes: with text-to-speech the engine takes the new times from `voice.json`; check that the visuals still fit. A new recording needs new manual timing.
+- Visual concept changes need code changes.
+- Style changes: update the video's `STYLE.md` and `style.tsx` together, then check the concept and code. Script and voice are unaffected.
+- Channel identity changes apply to future videos only, unless asked.
 
-- **Brief changes:** May affect the script, voice, timing, visual concept, and code.
-- **Script changes:** Require an updated reading copy, TTS copy, new voice or recording, updated timing, and potentially a revised visual concept and code.
-- **Voice changes:** With text-to-speech, the engine takes the new times from `voice.json`; check that the visuals still fit. A new own recording requires new manual timing, and may affect the visual concept and code.
-- **Visual concept changes:** Require corresponding code changes.
-- **Style changes:** Update the video's `STYLE.md` and `style.tsx` together, then check that the visual concept and code still fit. Script and voice are not affected.
-- **Code-only changes:** Do not require repeating earlier stages unless the implementation reveals a conflict with an approved decision.
-- **Channel identity changes:** Affect future production decisions. Existing videos change only when explicitly requested.
+### Legacy videos
 
-Do not silently reuse outdated downstream outputs after an upstream change.
+A folder with only `spec.json`, or a `Video.tsx` that passes no `style` to `defineVideo`, is from an older engine. For `spec.json`, write a new `Video.tsx` from its `script.md` under a new video ID and keep the old video. Otherwise choose a style and update the code.
 
-### Approval gates
+### Updating channel identity
 
-The user owns the final creative decisions.
+Follow `../init/SKILL.md`. Change only what was asked, show the changes, and save after approval.
 
-- Present decisions and recommendations clearly.
-- Do not treat silence as approval.
-- Do not skip a STOP point unless the user explicitly asks you to.
-- A user may explicitly authorize multiple stages to proceed without intermediate approvals.
-- When the user requests a change after approval, update the affected stage and obtain approval again where the change materially affects the approved result.
+### Updating a style
 
-Technical validation does not replace creative approval.
+Follow `../style/SKILL.md`. The default style is `Style default` in `SOUL.md`. Existing videos keep their own copy.
+
+## Approval and prerequisites
+
+- Before a stage, read its guide and check that its inputs exist and are approved. A file existing does not mean it is approved.
+- The user owns the creative decisions. Silence is not approval, and passing `check` is not creative approval.
+- Skip a STOP only if the user explicitly asks; they may authorize several stages at once.
+- A material change to an approved result needs approval again.
 
 ## Commands
-
-Run commands from the engine directory context using the following commands:
 
 ```bash
 npm --prefix <plugin-root>/engine run -s tts:setup -- <folder>
@@ -218,34 +109,22 @@ npm --prefix <plugin-root>/engine run -s studio -- ~/.motion-lab/videos/<id>
 npm --prefix <plugin-root>/engine run -s render -- ~/.motion-lab/videos/<id>
 ```
 
-What they do:
+- `tts:setup`: installs or registers text-to-speech, once; see `../voice/SKILL.md`.
+- `voice`: makes `voice.wav` and `voice.json` from `script.md` and `tts.md`, regenerating only changed sentences.
+- `check`: validates the video; `check --sheet` also writes `sheet.html` with sampled frames.
+- `studio`: plays the video in the browser. Run it in the background, give the address, and stop it when the user is done.
+- `render`: renders the MP4, with sound if there is a `voice.json`.
 
-- `tts:setup`: Installs text-to-speech in a folder, or registers an existing installation. Needed once; see `../voice/SKILL.md`.
-- `voice`: Makes `voice.wav` and `voice.json` from `script.md` and `tts.md`. Only changed sentences are generated again.
-- `studio`: Plays the video with its sound in the browser. It keeps running, so start it in the background, give the user the printed address, and stop it when they are done.
-- `render`: Renders the MP4, with sound if there is a `voice.json`.
-- `check`: Validates the video's implementation.
-- `check --sheet`: Also generates `sheet.html` containing sampled frames for inspection.
+Rules:
 
-Execution rules:
-
-- If `engine/node_modules` is missing, ask the user before running `npm --prefix <plugin-root>/engine ci`.
-- Resolve all validation errors before rendering.
-- `check`, `studio`, and `render` refuse a voice that no longer matches `script.md` or `tts.md`. Run `voice` again.
-- Do not restart a render just because it takes time.
-- Run renders in the background and wait for them to finish.
-- Do not render multiple videos simultaneously.
-- The previous MP4 is replaced only after a successful render.
-- Never claim a render succeeded unless the command confirms success.
+- If `engine/node_modules` is missing, ask before running `npm --prefix <plugin-root>/engine ci`.
+- `check`, `studio`, and `render` refuse a voice that no longer matches `script.md` or `tts.md`; run `voice` again.
+- Fix all errors before rendering. Render in the background, one video at a time, and wait; do not restart it for being slow.
+- The old MP4 is replaced only on success. Never claim a render succeeded unless the command confirms it.
 
 ## Global rules
 
 - Do not modify the plugin folder while producing a video.
-- Do not move video-specific objects into the shared engine kit without both conditions:
-  1. At least two videos use the object.
-  2. The user explicitly agrees to move it.
-- Keep each video's code and assets inside its own video directory.
-- Do not read rendered images or videos unless the user asks or the relevant stage explicitly requires visual inspection. Prefer engine validation and `check --sheet` where appropriate.
-- Do not invent missing technical facts, recording timings, approvals, or production results.
-- If a technical or creative decision cannot be verified, flag it clearly instead of silently assuming.
-- Keep the user informed about meaningful decisions, blockers, and changes to the production workflow.
+- Move a video's object into the shared kit only if at least two videos use it and the user agrees.
+- Do not read rendered images or videos unless the user asks or a stage requires it.
+- Never invent technical facts, timings, approvals, or results. Flag what you cannot verify.

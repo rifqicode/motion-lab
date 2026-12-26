@@ -23,44 +23,28 @@ Run only this stage for: $ARGUMENTS
 
 ## Guide
 
-Turns the approved script into a voice-over with text-to-speech. The engine measures when every sentence is spoken.
+Turns the approved script into a text-to-speech voice-over with measured sentence times. For an own voice follow `../voice/recording.md` instead.
 
-**Input:** the approved `script.md` and `tts.md` in `~/.motion-lab/videos/<id>/`.
-**Output:** `voice.wav` and `voice.json` in the same folder, approved by the user.
-
-If the user records their own voice, follow `../voice/recording.md` instead.
+**Input:** approved `script.md` and `tts.md` in `~/.motion-lab/videos/<id>/`. **Output:** approved `voice.wav` and `voice.json`.
 
 ## First use
 
-If `voice` reports that TTS is not set up:
-
-1. Ask the user where to install it, or where an existing installation is. A new one takes about 650 MB and needs 1.2 GB of free space during the installation. Mention the license of the model: https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE
-2. **STOP:** Wait for their permission and the folder.
-3. Run `tts:setup` with that folder. If it reports that `uv`, `ffmpeg`, or `ffprobe` is missing, let the user install it.
+If `voice` reports that TTS is not set up, ask where to install it or where an installation is. A new one takes about 650 MB and needs 1.2 GB free while installing; mention the model license: https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE. **STOP** for permission and the folder, then run `tts:setup`. If `uv`, `ffmpeg`, or `ffprobe` is missing, let the user install it.
 
 ## Making the voice
 
-1. Run `voice` from `../motion-lab/SKILL.md`. It uses the voice the video already has, or else `M1`. Pass `--voice <name>` when `SOUL.md`, the brief, or the user names another one.
-2. If sentences fail, run it again; sentences that succeeded are reused. If the same sentence fails 3 times, show the error to the user. A different spelling in `tts.md` may help, but changing the words needs a new script approval.
-3. If it refuses a file that it did not make, do not delete that file. It may be the user's own recording, so ask first.
+- Run `voice` (see `../motion-lab/SKILL.md`). It keeps the video's voice, else `M1`; pass `--voice <name>` when `SOUL.md`, the brief, or the user names another.
+- If sentences fail, run it again; finished ones are reused. After 3 failures of a sentence, show the error. Changing its words needs script approval.
+- If it refuses a file it did not make, do not delete it (it may be the user's recording); ask.
 
-Give the user the path of `voice.wav`, its duration, and the time of each scene. You cannot hear it: do not claim that the pronunciation or pacing is right.
-
-**STOP:** Wait for the user to listen and approve the voice. Changes to the narration after this point move the visuals.
+Give the path of `voice.wav`, its duration, and each scene's time. If it misses the brief's `Target durasi` by much, say so and offer to change scope or target. You cannot hear it, so do not claim pronunciation or pacing is right. **STOP** for approval.
 
 ## Corrections
 
-- **A term sounds wrong:** fix its spelling in `tts.md`, then run `voice` again.
-- **Another voice:** run `voice` with `--voice <name>`.
-- **Different words:** go back to `../script/SKILL.md`.
-
-Every new version must be approved again.
+A wrong-sounding term: keep the normal spelling; respell it in `tts.md` only if the user asks, then run `voice` again. Another voice: `--voice <name>`. Other words: `../script/SKILL.md`. Each new version needs approval.
 
 ## Timing
 
-`voice.json` is the only source of timing. Never edit it, and do not write a `Timing` section in `script.md`.
+`voice.json` is the only source of timing: never edit it or write a `Timing` section. Times are seconds from the start of `voice.wav`; time inside a scene is sentence time minus scene `start`.
 
-- `scenes[].start` and `end`, and the `start` and `end` of each sentence, are in seconds from the start of `voice.wav`.
-- The time inside a scene is the time of the sentence minus the `start` of its scene.
-
-Once the voice is approved, continue with `../visual-concept/SKILL.md`.
+After approval, continue with `../visual-concept/SKILL.md`.

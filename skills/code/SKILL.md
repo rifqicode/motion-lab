@@ -87,7 +87,7 @@ Only for an own recording or estimated timing. Write the times yourself, from "T
 | Text | `Text` shrinks to fit, `Label` is text inside SVG |
 | Optional objects | `Icon`, `Packet`, `Arrow`, `Card`, `Code`, `Table` |
 
-The kit is only a set of helpers. Draw the main objects of the visual concept yourself, with SVG in the video folder. When `Video.tsx` gets long, move reused objects to another file in that folder.
+These are helpers: draw the concept's main objects yourself in SVG, and split a long `Video.tsx` into files in the video folder.
 
 ## Animation rules
 
@@ -106,5 +106,3 @@ Run `check` from `../motion-lab/SKILL.md`. It reports the scene, the second, and
 - Text that is only part of the picture, such as labels on a dimmed branch, may get `data-decorative`. Do not use it to hide problems.
 
 `check` cannot see objects that collide with text or other objects. Work out their positions from the coordinates, especially while the camera moves, and while objects grow.
-
-Once `check` passes, offer `studio` so the user can judge the motion and sync before rendering.
