@@ -66,7 +66,6 @@ const bundleContent = (dir: string, temp: string) =>
   bundle({
     entryPoint: join(kit, 'entry.tsx'),
     outDir: join(temp, 'bundle'),
-    publicDir: join(engine, 'public'),
     rootDir: engine,
     webpackOverride: webpackOverride(dir),
     // Every bundle would leave hundreds of MB in node_modules/.cache.
@@ -96,7 +95,7 @@ type Picture = {frame: number; jpeg: Buffer};
 
 const inspect = async (dir: string, serveUrl: string) => {
   const composition = await selectComposition({serveUrl, id: 'content', logLevel: 'error'});
-  const {scenes, font} = composition.props as {scenes: Outline; font: string};
+  const {scenes, fonts} = composition.props as {scenes: Outline; fonts: string[]};
   const frames = sampleFrames(scenes, composition.fps);
   const samples = new Map<number, Sample>();
   const crashes: Crash[] = [];
@@ -116,7 +115,7 @@ const inspect = async (dir: string, serveUrl: string) => {
   // Without this, a check that saw nothing would look like a check that found nothing.
   const unseen = frames.filter((frame) => !samples.has(frame));
   if (unseen.length) throw new Error(`Check did not see frames ${unseen.join(', ')}`);
-  const problems = [...checkSource(dir), ...findProblems({scenes, font, fps: composition.fps, samples: frames.map((frame) => samples.get(frame)!), crashes})];
+  const problems = [...checkSource(dir), ...findProblems({scenes, fonts, fps: composition.fps, samples: frames.map((frame) => samples.get(frame)!), crashes})];
   return {composition, problems, pictures: pictures.sort((a, b) => a.frame - b.frame)};
 };
 
@@ -133,14 +132,14 @@ export const checkContent = (dir: string, sheet = false): Promise<Problem[]> =>
     return problems;
   });
 
-/** Renders the video in dir, if it has no errors, to <theme>.mp4 next to its code; the previous video is replaced only after a complete render. */
+/** Renders the video in dir, if it has no errors, to video.mp4 next to its code; the previous video is replaced only after a complete render. */
 export const renderContent = (dir: string) =>
   withContent(dir, async (serveUrl) => {
     const {composition, problems} = await inspect(dir, serveUrl);
     const errors = problems.filter(({level}) => level === 'error');
     if (errors.length) throw new Error(errors.map(formatProblem).join('\n'));
-    const output = join(dir, `${composition.props.theme}.mp4`);
-    const partial = join(dir, `.${composition.props.theme}.partial.mp4`);
+    const output = join(dir, 'video.mp4');
+    const partial = join(dir, '.video.partial.mp4');
     try {
       await renderMedia({serveUrl, composition, codec: 'h264', outputLocation: partial, concurrency: 4, logLevel: 'error'});
       renameSync(partial, output);

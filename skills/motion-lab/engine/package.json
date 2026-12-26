@@ -12,7 +12,7 @@
     "tts:setup": "node tts-setup.ts",
     "voice": "node voice.ts",
     "studio": "exec node studio.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc && tsc -p tsconfig.presets.json",
     "test": "node --test"
   },
   "dependencies": {

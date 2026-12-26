@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawn, spawnSync} from 'node:child_process';
-import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {after, describe, test} from 'node:test';
@@ -12,11 +12,12 @@ const root = mkdtempSync(join(tmpdir(), 'motion-lab-test-'));
 after(() => rmSync(root, {recursive: true, force: true}));
 
 const OLD = 'previous video';
-const videoFolder = (name: string, code: string) => {
+const videoFolder = (name: string, code: string, preset = 'doodle') => {
   const dir = join(root, name);
   mkdirSync(dir);
+  for (const file of ['style.tsx', 'fonts']) cpSync(join(engine, '../presets', preset, file), join(dir, file), {recursive: true});
   writeFileSync(join(dir, 'Video.tsx'), code);
-  writeFileSync(join(dir, 'doodle.mp4'), OLD);
+  writeFileSync(join(dir, 'video.mp4'), OLD);
   return dir;
 };
 const run = (command: 'check' | 'render', ...args: string[]) =>
@@ -30,8 +31,9 @@ const run = (command: 'check' | 'render', ...args: string[]) =>
   });
 const code = (body: string, durationSec = '0.2') => `import {useCurrentFrame} from 'remotion';
 import {defineVideo} from 'motion-lab';
+import {style} from './style';
 const A = () => { const frame = useCurrentFrame(); ${body} };
-export default defineVideo({theme: 'doodle', scenes: [{id: 'a', durationSec: ${durationSec}, Component: A}]});`;
+export default defineVideo({style, scenes: [{id: 'a', durationSec: ${durationSec}, Component: A}]});`;
 
 // Two at a time: every render starts its own browser.
 describe('video folder', {concurrency: 2}, () => {
@@ -39,8 +41,8 @@ describe('video folder', {concurrency: 2}, () => {
     const dir = videoFolder('ok', code('return <div>Halo {frame}</div>;'));
     const {status, output} = await run('render', dir);
     assert.equal(status, 0, output);
-    assert.ok(statSync(join(dir, 'doodle.mp4')).size > 1000);
-    assert.deepEqual(readdirSync(dir).sort(), ['Video.tsx', 'doodle.mp4']);
+    assert.ok(statSync(join(dir, 'video.mp4')).size > 1000);
+    assert.deepEqual(readdirSync(dir).sort(), ['Video.tsx', 'fonts', 'style.tsx', 'video.mp4']);
   });
 
   test('keeps the previous video when a frame crashes', async () => {
@@ -48,16 +50,16 @@ describe('video folder', {concurrency: 2}, () => {
     const {status, output} = await run('render', dir);
     assert.equal(status, 1);
     assert.match(output, /boom/);
-    assert.equal(readFileSync(join(dir, 'doodle.mp4'), 'utf8'), OLD);
-    assert.deepEqual(readdirSync(dir).sort(), ['Video.tsx', 'doodle.mp4']);
+    assert.equal(readFileSync(join(dir, 'video.mp4'), 'utf8'), OLD);
+    assert.deepEqual(readdirSync(dir).sort(), ['Video.tsx', 'fonts', 'style.tsx', 'video.mp4']);
   });
 
   test('keeps the previous video when the code has a type error', async () => {
     const dir = videoFolder('types', code('return null;', "'x'"));
     const {status, output} = await run('render', dir);
     assert.equal(status, 1);
-    assert.match(output, /Video\.tsx\(4,\d+\): error TS2322/);
-    assert.equal(readFileSync(join(dir, 'doodle.mp4'), 'utf8'), OLD);
+    assert.match(output, /Video\.tsx\(5,\d+\): error TS2322/);
+    assert.equal(readFileSync(join(dir, 'video.mp4'), 'utf8'), OLD);
   });
 
   test('explains a missing Video.tsx', async () => {
@@ -74,9 +76,9 @@ describe('video folder', {concurrency: 2}, () => {
     assert.match(output, /no problems/);
   });
 
-  for (const theme of ['blueprint', 'whiteboard']) {
-    test(`check accepts the same video in ${theme}`, async () => {
-      const {status, output} = await run('check', videoFolder(theme, GOOD.replace("theme: 'doodle'", `theme: '${theme}'`)));
+  for (const preset of ['blueprint', 'whiteboard']) {
+    test(`check accepts the same video in ${preset}`, async () => {
+      const {status, output} = await run('check', videoFolder(preset, GOOD, preset));
       assert.equal(status, 0, output);
       assert.match(output, /no problems/);
     });
@@ -97,8 +99,9 @@ const scriptMd = (second: string) =>
 const TTS = '01-1 | Halo semuanya\n02-1 | Sampai jumpa\n';
 const NARRATED = `import {defineVideo, useSeconds, type SceneProps} from 'motion-lab';
 import dot from './dot.svg';
+import {style} from './style';
 const Dot = ({from}: {from: number}) => { console.log('noise from the video'); return <img src={dot} style={{position: 'absolute', left: 200, top: 900, width: 40, opacity: useSeconds() >= from ? 1 : 0.5}} />; };
-export default defineVideo({theme: 'doodle', scenes: [
+export default defineVideo({style, scenes: [
   {id: 'open', Component: ({at}: SceneProps) => <Dot from={at('semuanya')} />},
   {id: 'end', Component: ({at}: SceneProps) => <Dot from={at('jumpa')} />},
 ]});`;
@@ -138,11 +141,11 @@ describe('video folder with a voice', {concurrency: 2}, () => {
       putVoice(dir, sceneSec);
       const {status, output, stdout} = await run('render', dir, '--json');
       assert.equal(status, 0, output);
-      assert.deepEqual(JSON.parse(stdout), {ok: true, folder: dir, output: join(dir, 'doodle.mp4')});
-      const {video, audio} = media(join(dir, 'doodle.mp4'));
+      assert.deepEqual(JSON.parse(stdout), {ok: true, folder: dir, output: join(dir, 'video.mp4')});
+      const {video, audio} = media(join(dir, 'video.mp4'));
       assert.ok(Math.abs(video - 2 * sceneSec) <= 0.1, `video ${video}`);
       assert.ok(Math.abs(audio - video) <= 0.1, `audio ${audio}, video ${video}`);
-      const volume = spawnSync('ffmpeg', ['-hide_banner', '-i', join(dir, 'doodle.mp4'), '-af', 'volumedetect', '-vn', '-f', 'null', '-'], {encoding: 'utf8'});
+      const volume = spawnSync('ffmpeg', ['-hide_banner', '-i', join(dir, 'video.mp4'), '-af', 'volumedetect', '-vn', '-f', 'null', '-'], {encoding: 'utf8'});
       assert.ok(Number(volume.stderr.match(/max_volume: (-?[\d.]+) dB/)?.[1]) > -30, volume.stderr);
     }
   });
@@ -156,7 +159,7 @@ describe('video folder with a voice', {concurrency: 2}, () => {
       assert.equal(result.ok, false);
       assert.match(result.error, reason);
       assert.match(result.error, /npm run voice/);
-      assert.equal(readFileSync(join(dir, 'doodle.mp4'), 'utf8'), OLD);
+      assert.equal(readFileSync(join(dir, 'video.mp4'), 'utf8'), OLD);
     };
     putVoice(dir, 1.2);
     writeFileSync(join(dir, 'script.md'), scriptMd('Sampai nanti'));
@@ -176,8 +179,8 @@ describe('video folder with a voice', {concurrency: 2}, () => {
     writeFileSync(join(dir, 'voice.wav'), 'not audio');
     const {status, output, stdout} = await run('render', dir);
     assert.equal(status, 0, output);
-    assert.equal(stdout, `${join(dir, 'doodle.mp4')}\n`);
-    assert.ok(Number.isNaN(media(join(dir, 'doodle.mp4')).audio));
+    assert.equal(stdout, `${join(dir, 'video.mp4')}\n`);
+    assert.ok(Number.isNaN(media(join(dir, 'video.mp4')).audio));
   });
 
   test('check --json returns the problems as data', async () => {
@@ -213,6 +216,7 @@ describe('video folder with a voice', {concurrency: 2}, () => {
 });
 
 const GOOD = `import {Camera, Canvas, Card, defineVideo, Label, progress, Text, useSeconds, type SceneProps} from 'motion-lab';
+import {style} from './style';
 const Open = ({sentences, at}: SceneProps) => <Text text={sentences[0].text} box={{x: 150, y: 400, w: 780, h: 200}} reveal={progress(useSeconds(), at('semuanya'), 0.4)} />;
 const Pan = () => {
   const now = useSeconds();
@@ -222,16 +226,17 @@ const Pan = () => {
   </Camera></Canvas>;
 };
 const Split = () => <Text text="setTimeout(() => fetch('/api'))" box={{x: 150, y: 500, w: 780, h: 200}} />;
-export default defineVideo({theme: 'doodle', scenes: [
+export default defineVideo({style, scenes: [
   {id: 'open', durationSec: 2.5, sentences: [{atSec: 0.2, text: 'Halo semuanya'}], Component: Open},
   {id: 'pan', durationSec: 2, Component: Pan},
   {id: 'split', durationSec: 1, Component: Split},
 ]});`;
 
 const BAD = `import {Canvas, Card, defineVideo, Label, Text} from 'motion-lab';
+import {style} from './style';
 const at = (left: number, top: number) => ({position: 'absolute', left, top, fontSize: 60, whiteSpace: 'nowrap'} as const);
 const Fine = () => <div style={at(200, 600)}>Aman</div>;
-export default defineVideo({theme: 'doodle', scenes: [
+export default defineVideo({style, scenes: [
   {id: 'open', durationSec: 1, Component: Fine},
   {id: 'clip', durationSec: 1, Component: () => <div style={{...at(200, 600), width: 100, overflow: 'hidden'}}>Teks kepotong</div>},
   {id: 'edge', durationSec: 1, Component: () => <div style={at(900, 600)}>Lewat pinggir layar</div>},

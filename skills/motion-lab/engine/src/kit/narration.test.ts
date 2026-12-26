@@ -10,8 +10,14 @@ const sentence = (id: string, text: string, start: number, end: number, pauses: 
 const scene = (number: number, start: number, end: number, sentences: VoiceSentence[]): VoiceScene => ({scene: number, start, end, sentences});
 const voice = (...scenes: VoiceScene[]): VoiceData =>
   ({version: 1, voice: 'M1', durationSec: scenes.at(-1)!.end, fingerprint: '', audioSha256: '', scenes});
+const style: Video['style'] = {
+  fonts: [{family: 'F', src: 'f.ttf'}],
+  colors: {paper: '#fff', surface: '#fff', ink: '#000', muted: '#888', highlight: '#ff0', good: '#0f0', bad: '#f00', warn: '#fa0', info: '#00f'},
+  strokeWidth: 4,
+  Background: () => null,
+};
 const narrated = (count = 1) =>
-  defineVideo({theme: 'doodle', scenes: Array.from({length: count}, (_, i) => ({id: `s${i + 1}`, Component: () => null}))});
+  defineVideo({style, scenes: Array.from({length: count}, (_, i) => ({id: `s${i + 1}`, Component: () => null}))});
 
 const ONE = voice(scene(1, 0, 6, [sentence('01-1', 'satu dua tiga empat', 0.3, 5.3)]));
 const sceneOf = (data: VoiceData) => timedVideo(narrated(), data).scenes[0];
@@ -77,7 +83,7 @@ test('a damaged voice.json is refused', () => {
   for (const data of broken) assert.throws(() => timedVideo(narrated(), data as VoiceData), /voice\.json is damaged/);
 });
 
-const handWritten: Video = defineVideo({theme: 'doodle', scenes: [
+const handWritten: Video = defineVideo({style, scenes: [
   {id: 'a', durationSec: 8, Component: () => null, sentences: [{atSec: 1, text: 'satu dua'}, {atSec: 5, text: 'tiga empat'}]},
   {id: 'b', durationSec: 2, Component: () => null},
 ]});

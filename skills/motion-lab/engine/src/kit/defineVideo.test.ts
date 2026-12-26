@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {defineVideo, type SceneDef, type VideoDef} from './defineVideo.ts';
 
+const colors = {paper: '#fff', surface: '#fff', ink: '#000', muted: '#888', highlight: '#ff0', good: '#0f0', bad: '#f00', warn: '#fa0', info: '#00f'};
+const style: VideoDef['style'] = {fonts: [{family: 'F', src: 'f.ttf'}], colors, strokeWidth: 4, Background: () => null};
+const styled = (over: object) => video({style: {...style, ...over}});
 const scene = (over: Partial<SceneDef> = {}): SceneDef => ({id: 'a', durationSec: 5, Component: () => null, ...over});
-const video = (over: Partial<VideoDef> = {}): VideoDef => ({theme: 'doodle', scenes: [scene()], ...over});
+const video = (over: Partial<VideoDef> = {}): VideoDef => ({style, scenes: [scene()], ...over});
 
 test('defineVideo accepts a valid video and fills in the fps', () => {
   assert.equal(defineVideo(video()).fps, 30);
@@ -11,7 +14,15 @@ test('defineVideo accepts a valid video and fills in the fps', () => {
 });
 
 const invalid: [string, VideoDef, RegExp][] = [
-  ['an unknown theme', video({theme: 'nope' as 'doodle'}), /theme: unknown theme "nope"/],
+  ['a missing style', video({style: undefined}), /style: is missing/],
+  ['an empty style', video({style: {} as VideoDef['style']}), /style\.fonts:[\s\S]*style\.colors\.paper:[\s\S]*style\.strokeWidth:[\s\S]*style\.Background:/],
+  ['a style without fonts', styled({fonts: []}), /style\.fonts: needs at least one/],
+  ['a font without a family', styled({fonts: [{src: 'f.ttf'}]}), /style\.fonts\[0\]\.family: is missing/],
+  ['a font without a src', styled({fonts: [{family: 'F', src: 'f.ttf'}, {family: 'G'}]}), /style\.fonts\[1\]\.src: is missing/],
+  ...Object.keys(colors).map((name): [string, VideoDef, RegExp] =>
+    [`a style without the color ${name}`, styled({colors: {...colors, [name]: ''}}), new RegExp(`style\\.colors\\.${name}: is missing`)]),
+  ['a zero stroke width', styled({strokeWidth: 0}), /style\.strokeWidth:/],
+  ['a missing background', styled({Background: undefined}), /style\.Background: is missing/],
   ['an fps out of range', video({fps: 0}), /fps:/],
   ['no scenes', video({scenes: []}), /scenes: needs at least one/],
   ['a duplicate scene id', video({scenes: [scene(), scene()]}), /scenes\[1\]\.id: duplicate id "a"/],

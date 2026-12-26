@@ -1,7 +1,5 @@
 import type {FC} from 'react';
-
-const THEME_NAMES = ['doodle', 'blueprint', 'whiteboard'] as const;
-export type ThemeName = (typeof THEME_NAMES)[number];
+import {COLOR_NAMES, type Style} from '../styles/types.ts';
 
 /** One sentence of the narration, in seconds from the start of its scene. */
 export type Sentence = {atSec: number; /** When its speech ends; known from a voice. */ endSec?: number; text: string};
@@ -10,14 +8,30 @@ export type SceneProps = {durationSec: number; sentences: Sentence[]; at: (phras
 export type SceneDef = {id: string; durationSec: number; sentences?: Sentence[]; Component: FC<SceneProps>};
 /** A scene of a video with a voice.json, which provides its times and sentences. */
 type NarratedSceneDef = {id: string; durationSec?: never; sentences?: never; Component: FC<SceneProps>};
-export type VideoDef = {theme: ThemeName; fps?: number; scenes: (SceneDef | NarratedSceneDef)[]};
+export type VideoDef = {style: Style; fps?: number; scenes: (SceneDef | NarratedSceneDef)[]};
 export type Video = Required<VideoDef>;
 
 const DEFAULT_FPS = 30;
 
-const problemsOf = ({theme, fps = DEFAULT_FPS, scenes}: VideoDef) => {
+const styleProblems = (style: Style | undefined) => {
+  if (!style) return ['style: is missing'];
+  const {fonts, colors, strokeWidth, Background} = style;
   const problems: string[] = [];
-  if (!THEME_NAMES.includes(theme)) problems.push(`theme: unknown theme "${theme}", available: ${THEME_NAMES.join(', ')}`);
+  if (!fonts?.length) problems.push('style.fonts: needs at least one font');
+  fonts?.forEach((font, i) => {
+    if (!font?.family) problems.push(`style.fonts[${i}].family: is missing`);
+    if (!font?.src) problems.push(`style.fonts[${i}].src: is missing`);
+  });
+  COLOR_NAMES.forEach((name) => {
+    if (!colors?.[name]) problems.push(`style.colors.${name}: is missing`);
+  });
+  if (!(strokeWidth > 0 && strokeWidth < Infinity)) problems.push('style.strokeWidth: must be more than 0');
+  if (!Background) problems.push('style.Background: is missing');
+  return problems;
+};
+
+const problemsOf = ({style, fps = DEFAULT_FPS, scenes}: VideoDef) => {
+  const problems = styleProblems(style);
   if (!Number.isInteger(fps) || fps < 24 || fps > 60) problems.push('fps: must be a whole number from 24 to 60');
   if (!scenes?.length) return [...problems, 'scenes: needs at least one scene'];
 

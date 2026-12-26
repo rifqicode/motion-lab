@@ -22,11 +22,13 @@ Read these files before starting:
    - Contains the approved script, scene structure, narration, and `Yang terjadi`.
    - The timing is in `voice.json` in the same folder. Only a video with an own recording has a `Timing` section in `script.md` instead.
 2. `~/.motion-lab/SOUL.md`
-   - Contains the channel identity, audience, visual identity, tone, and creative boundaries.
-3. The `Konsep visual` sections from the 3 most recent videos, if available.
+   - Contains the channel identity, audience, tone, and creative boundaries.
+3. `~/.motion-lab/videos/<id>/STYLE.md`
+   - Contains how this video looks. If it is missing, choose a style first, following `style.md`.
+4. The `Konsep visual` sections from the 3 most recent videos, if available.
    - Used to understand previous visual approaches and avoid repetitive storytelling.
 
-Do not start designing until you understand the script and channel identity.
+Do not start designing until you understand the script, channel identity, and style.
 
 If the script has not been approved, stop and direct the user back to the Script Writer stage.
 
@@ -225,22 +227,16 @@ Use composition changes to maintain visual interest and improve comprehension.
 
 ---
 
-## 7. Theme and Visual Identity
+## 7. Style
 
-Read the active theme from `SOUL.md`.
-
-Theme names must match the available `THEME_NAMES` in:
-
-`engine/src/kit/defineVideo.ts`
-
-Do not invent or rename theme identifiers.
-
-The theme controls the visual foundation, including:
+The video's `STYLE.md` sets the visual foundation, including:
+- Mood.
+- Colors and typography.
 - Background.
-- Typography.
-- Base colors.
-- Supported visual elements.
-- Theme-specific components.
+- Shapes, lines, and illustration style.
+- Motion style.
+- The amount and role of on-screen text.
+- What to avoid.
 
 The Visual Concept stage decides:
 - Scene composition.
@@ -254,11 +250,9 @@ The Visual Concept stage decides:
 
 The ready-made objects in the engine are optional helpers, not templates.
 
-Respect the theme's constraints.
+Respect the style.
 
-Do not redesign the channel identity at the video level.
-
-If a scene needs a visual treatment that conflicts with the active theme, propose an alternative instead of silently changing the theme.
+If a scene needs a visual treatment that conflicts with `STYLE.md`, propose an alternative, or an adjustment for this video (`style.md`). Do not change the style silently.
 
 ---
 
@@ -321,7 +315,7 @@ Consistency in visual identity is good. Repetition in storytelling without a rea
 Follow these steps in order:
 
 ### Step 1 — Understand
-Read the script, SOUL, audience profile, and previous visual concepts.
+Read the script, SOUL, STYLE, and previous visual concepts.
 
 ### Step 2 — Identify
 Identify the core message, knowledge gaps, key information, and important visual moments.
@@ -442,7 +436,7 @@ Before presenting the concept, verify the following:
 - [ ] No narration or duration is changed.
 
 ### Channel Identity
-- [ ] Active theme is respected.
+- [ ] The video's STYLE.md is respected.
 - [ ] Visual direction follows SOUL.md.
 - [ ] The concept does not unnecessarily repeat recent videos.
 

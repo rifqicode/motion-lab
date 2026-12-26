@@ -1,0 +1,12 @@
+// Typechecks the presets. Kept apart from tsconfig.json: Remotion applies its paths to studio.config.cjs too, which would bundle a second copy of Remotion.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": ["./node_modules/@types"],
+    "paths": {
+      "motion-lab": ["./src/kit/index.ts"],
+      "*": ["./node_modules/@types/*", "./node_modules/*"]
+    }
+  },
+  "include": ["src/kit/assets.d.ts", "../presets"]
+}

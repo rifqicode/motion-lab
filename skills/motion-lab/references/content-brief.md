@@ -42,7 +42,7 @@ Read and follow `SOUL.md` as the source of truth for the channel's:
 
 Do not ask the user to repeat information already defined in `SOUL.md`.
 
-If the user wants a different style, tone, or approach for one video, record it under `Khusus video ini` without modifying `SOUL.md`.
+If the user wants a different style, tone, or approach for one video, record it under `Khusus video ini` without modifying `SOUL.md`. The visual style itself is chosen later, at the visual concept stage (`style.md`).
 
 ---
 

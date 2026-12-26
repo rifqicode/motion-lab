@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
 import {once} from 'node:events';
-import {mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
 import {setTimeout as sleep} from 'node:timers/promises';
 
 const code = (word: string) => `import {defineVideo} from 'motion-lab';
-export default defineVideo({theme: 'doodle', scenes: [{id: 'a', durationSec: 1, Component: () => <div>${word}</div>}]});`;
+import {style} from './style';
+export default defineVideo({style, scenes: [{id: 'a', durationSec: 1, Component: () => <div>${word}</div>}]});`;
 
 /** The process and everything it started. */
 const tree = (pid: number): number[] => {
@@ -35,6 +36,7 @@ test('studio listens on 127.0.0.1 only, picks up a saved change, and stops clean
   const temp = join(root, 'temp');
   const dir = join(root, 'video');
   for (const folder of [temp, dir]) mkdirSync(folder);
+  for (const file of ['style.tsx', 'fonts']) cpSync(join(import.meta.dirname, '../presets/doodle', file), join(dir, file), {recursive: true});
   writeFileSync(join(dir, 'Video.tsx'), code('sebelum-disimpan'));
   const studio = spawn(process.execPath, ['studio.ts', dir], {cwd: import.meta.dirname, env: {...process.env, TMPDIR: temp}});
   const closed = once(studio, 'close');

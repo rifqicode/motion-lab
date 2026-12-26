@@ -1,29 +1,33 @@
 # Coding a video
 
-Turns the approved script, voice, and visual concept into `Video.tsx`.
+Turns the approved script, voice, visual concept, and style into `Video.tsx`.
 
-**Input:** `script.md` and `voice.json` in `~/.motion-lab/videos/<id>/`. A video with an own recording has no `voice.json`.
-**Output:** `~/.motion-lab/videos/<id>/Video.tsx` that passes `check`.
+**Input:** `script.md`, `STYLE.md`, and `voice.json` in `~/.motion-lab/videos/<id>/`. A video with an own recording has no `voice.json`.
+**Output:** `Video.tsx` and `style.tsx` in that folder that pass `check`.
+
+If the folder has no `style.tsx`, write it first, following "Writing style.tsx" in `style.md`.
 
 First read `engine/src/kit/index.ts`, then `stage.tsx`, `objects.tsx`, and `motion.ts` in the same folder for the props you use. If they differ from this guide, the code is right.
 
 ## Skeleton
 
 ```tsx
-import {Canvas, defineVideo, mix, progress, useSeconds, useTheme, type SceneProps} from 'motion-lab';
+import {Canvas, defineVideo, Icon, mix, progress, useSeconds, useStyle, type SceneProps} from 'motion-lab';
+import {style, tints} from './style.tsx';
 
 const Hook = ({at}: SceneProps) => {
   const now = useSeconds();
-  const {colors} = useTheme();
+  const {colors} = useStyle();
   const slow = progress(now, at('bisa lambat'), 0.6);
   return (
     <Canvas>
       <circle cx={540} cy={850} r={mix(80, 240, slow)} fill={colors.warn} />
+      <Icon kind="database" x={540} y={850} size={160} fill={tints.database} />
     </Canvas>
   );
 };
 
-export default defineVideo({theme: 'doodle', scenes: [
+export default defineVideo({style, scenes: [
   {id: 'hook', Component: Hook},
 ]});
 ```
@@ -34,8 +38,11 @@ export default defineVideo({theme: 'doodle', scenes: [
 - `at('phrase')` returns the second at which that phrase of the narration is spoken. The phrase must occur exactly once in the scene and stay inside one sentence; otherwise `check` reports an error. Only whole words match and a hyphen separates words, so `at('tiba')` finds two occurrences in "tiba-tiba" and fails; use the full `tiba-tiba`. Within a sentence the time is an estimate, so check it in `studio`.
 - Start animations from `at()` or `sentences[i].atSec`, not from fixed seconds, so they still fit after the voice changes.
 - What text appears on screen, if any, follows the visual concept.
-- `theme` matches the style in `SOUL.md`. The engine adds the background and font, so do not recreate them.
-- Take colors from `useTheme().colors` and `tints`. Extra colors are fine if they suit the theme.
+- The engine draws the style's `Background` and applies its first font, so do not recreate them.
+- Take colors from `useStyle().colors`. Extra colors are fine if they suit `STYLE.md`.
+- `tints` is an extra export of some styles; import only what `style.tsx` exports. `Icon` takes it, or any color, as `fill`.
+- `Packet` from `motion-lab` is a neutral shape in the style's colors. If `style.tsx` exports its own `Packet`, import that one from `./style.tsx` instead.
+- `Code` uses the first font. For a monospace font, add it to `style.fonts` and pass its family as `font`.
 - All times are in seconds from the start of the scene.
 
 ### Without voice.json

@@ -5,17 +5,15 @@ export type IconKind = 'client' | 'service' | 'cache' | 'database' | 'lock' | 'q
 
 /** angle is the travel direction in degrees, 0 to the right and clockwise, like the one from along(). */
 export type PacketProps = {x: number; y: number; angle?: number; kind: 'send' | 'reply' | 'flood' | 'wait' | 'done'};
-/** What stays the same in every video of a channel. */
-export type Theme = {
-  fontFamily: string;
-  /** Resolves once text can be measured. */
-  font: Promise<void>;
-  colors: {paper: string; surface: string; ink: string; muted: string; highlight: string; good: string; bad: string; warn: string; info: string};
-  /** Soft fill per kind of component. */
-  tints: Record<IconKind, string>;
+export type Font = {family: string; src: string; descriptors?: FontFaceDescriptors};
+export const COLOR_NAMES = ['paper', 'surface', 'ink', 'muted', 'highlight', 'good', 'bad', 'warn', 'info'] as const;
+/** How a video looks. */
+export type Style = {
+  /** The first one is the default. */
+  fonts: [Font, ...Font[]];
+  colors: Record<(typeof COLOR_NAMES)[number], string>;
   strokeWidth: number;
   Background: FC;
-  Packet: FC<PacketProps>;
 };
 
 export const clamp01 = (n: number) => Math.min(1, Math.max(0, n));

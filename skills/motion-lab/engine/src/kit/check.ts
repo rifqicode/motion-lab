@@ -60,14 +60,14 @@ const isOnScreen = ({lines}: SeenText) => lines.some(([l, t, r, b]) => r > SCREE
 
 type Finding = {level: Problem['level']; message: string; steady?: boolean};
 
-const findingsOf = (sample: Sample, font: string) => {
+const findingsOf = (sample: Sample, fonts: string[]) => {
   const found: Finding[] = [];
   const error = (message: string, steady = false) => found.push({level: 'error', message, steady});
   const warning = (message: string, steady = false) => found.push({level: 'warning', message, steady});
   const texts = sample.texts.filter(isOnScreen);
   texts.forEach((seen, i) => {
     const name = `"${seen.text}"`;
-    if (seen.font !== font) warning(`${name} uses the font ${seen.font}, the theme uses ${font}`);
+    if (!fonts.includes(seen.font)) warning(`${name} uses the font ${seen.font}, the style has ${fonts.join(', ')}`);
     if (seen.tooLong) error(`${name} does not fit its box`, true);
     if (seen.clipped) error(`${name} is cut off by its container`, true);
     if (seen.lines.some((line) => !isInside(line, SCREEN))) error(`${name} is cut off by the edge of the screen`, true);
@@ -86,7 +86,7 @@ const findingsOf = (sample: Sample, font: string) => {
 const sec = (value: number) => `${Math.round(value * 10) / 10}s`;
 
 /** Everything wrong with a video, based on what was seen in the sampled frames. */
-export const findProblems = ({scenes, fps, font, samples, crashes}: {scenes: Outline; fps: number; font: string; samples: Sample[]; crashes: Crash[]}): Problem[] => {
+export const findProblems = ({scenes, fps, fonts, samples, crashes}: {scenes: Outline; fps: number; fonts: string[]; samples: Sample[]; crashes: Crash[]}): Problem[] => {
   const ranges = sceneRanges(scenes, fps);
   const problems = scenes.flatMap((scene, i): Problem[] => {
     const {from, durationInFrames} = ranges[i];
@@ -101,7 +101,7 @@ export const findProblems = ({scenes, fps, font, samples, crashes}: {scenes: Out
 
     const runs = new Map<string, (Finding & {start: number; end: number})[]>();
     own.forEach((sample, n) => {
-      const findings = new Map(findingsOf(sample, font).map((f) => [f.message, f]));
+      const findings = new Map(findingsOf(sample, fonts).map((f) => [f.message, f]));
       findings.forEach((finding, key) => {
         const list = runs.get(key) ?? [];
         const last = list.at(-1);
