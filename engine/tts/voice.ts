@@ -7,7 +7,7 @@ import {analyze, layout, limit, problemOf, readWav, writeWav} from './audio.ts';
 import {acquireLock} from './lock.ts';
 import {fingerprintOf, readSentences, sha256, VOICE_VERSION, type Sentence, type VoiceData, type VoiceScene, RECORDING} from './script.ts';
 import {MODEL_FILES, readConfig} from './setup.ts';
-import {readReferenceVoice, speakWithVoxcpm, stopLeftoverSession, voxcpmKey, type ColabTimeouts} from './voxcpm.ts';
+import {readReferenceVoice, speakWithVoxcpm, voxcpmKey, type ColabTimeouts} from './voxcpm.ts';
 
 const SYNTH = join(import.meta.dirname, 'synth.py');
 const THREADS = 4;
@@ -302,7 +302,6 @@ export const generateVoice = async (options: VoiceOptions): Promise<VoiceResult>
   const release = acquireLock(join(folder, '.voice.lock'));
   try {
     for (const name of readdirSync(folder)) if (name.startsWith('.voice-tmp-')) rmSync(join(folder, name), {recursive: true, force: true});
-    await stopLeftoverSession(folder, env, log, options.colabTimeouts);
     const previous = readManifest(folder);
     refuseForeign(folder, ids, previous);
     const manifest: Manifest = previous ?? {owned: {}, keys: {}};
