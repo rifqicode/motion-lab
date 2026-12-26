@@ -1,4 +1,27 @@
+---
+name: visual-concept
+description: 'Motion Lab stage: design the visual concept of an approved script.'
+argument-hint: '[video id]'
+disable-model-invocation: true
+---
+
 # Visual Concept
+
+`<plugin-root>` is the `../..` folder. Paths starting with `../` are relative to this skill's folder.
+
+## When run as `/motion-lab:visual-concept`
+
+Skip this section if you are reading this file as part of the full workflow.
+
+Run only this stage for: $ARGUMENTS
+
+1. Read `../motion-lab/SKILL.md` for the shared rules.
+2. The argument is a video ID. With no argument, list `~/.motion-lab/videos/` and ask which one. If there are no videos, ask the user to run `/motion-lab:content-brief` first.
+3. Required input: the approved script, an approved voice (`voice.json`) or timing in `script.md`, and `STYLE.md` in the video folder. A file existing does not mean it is approved; ask if unsure. Name the missing stage's command: `/motion-lab:script`, `/motion-lab:voice`, or `/motion-lab:style`.
+4. If this stage already has output, treat the request as a revision and follow "Change impact" in `../motion-lab/SKILL.md`.
+5. Stop when the visual concept is approved, even if the guide says to continue. Name the next command: `/motion-lab:code <id>`.
+
+## Guide
 
 ## Role
 
@@ -24,7 +47,7 @@ Read these files before starting:
 2. `~/.motion-lab/SOUL.md`
    - Contains the channel identity, audience, tone, and creative boundaries.
 3. `~/.motion-lab/videos/<id>/STYLE.md`
-   - Contains how this video looks. If it is missing, choose a style first, following `style.md`.
+   - Contains how this video looks. If it is missing, choose a style first, following `../style/SKILL.md`.
 4. The `Konsep visual` sections from the 3 most recent videos, if available.
    - Used to understand previous visual approaches and avoid repetitive storytelling.
 
@@ -252,7 +275,7 @@ The ready-made objects in the engine are optional helpers, not templates.
 
 Respect the style.
 
-If a scene needs a visual treatment that conflicts with `STYLE.md`, propose an alternative, or an adjustment for this video (`style.md`). Do not change the style silently.
+If a scene needs a visual treatment that conflicts with `STYLE.md`, propose an alternative, or an adjustment for this video (`../style/SKILL.md`). Do not change the style silently.
 
 ---
 

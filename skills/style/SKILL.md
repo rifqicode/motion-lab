@@ -1,4 +1,25 @@
+---
+name: style
+description: 'Motion Lab stage: choose, create, adjust, or save a visual style.'
+argument-hint: '[video id or preset name]'
+disable-model-invocation: true
+---
+
 # Style
+
+`<plugin-root>` is the `../..` folder. Paths starting with `../` are relative to this skill's folder.
+
+## When run as `/motion-lab:style`
+
+Skip this section if you are reading this file as part of the full workflow.
+
+Run only this stage for: $ARGUMENTS
+
+1. Read `../motion-lab/SKILL.md` for the shared rules.
+2. The argument is a video ID or a preset name. If it is neither, or there is no argument, ask whether this is for a video or for a preset. A preset does not need a video.
+3. Stop when the style is approved and saved. For a video, name the next command: `/motion-lab:visual-concept <id>`.
+
+## Guide
 
 A style is how a video looks. `STYLE.md` records the user's visual preferences and is the source of truth; `style.tsx` implements it. A preset is a named folder with `STYLE.md`, `style.tsx`, and `fonts/`.
 
@@ -9,7 +30,7 @@ Use this guide to choose, adjust, create, save, or change a style.
 Do this at the start of the visual concept stage. Presets are in two places:
 
 - `~/.motion-lab/styles/<name>/`: the user's presets.
-- `<skill-dir>/presets/<name>/`: built-in presets. Never edit them.
+- `<plugin-root>/presets/<name>/`: built-in presets. Never edit them.
 
 On the same name, the user's preset wins and is never overwritten by the built-in one.
 
@@ -51,7 +72,7 @@ Change only the user's preset; copy a built-in one first. Always update `STYLE.m
 
 ## Filling in STYLE.md
 
-Follow "How to ask" in `init.md`, with the nine sections below, which count equally. When a section of an existing `STYLE.md` is empty, ask about it.
+Follow "How to ask" in `../init/SKILL.md`, with the nine sections below, which count equally. When a section of an existing `STYLE.md` is empty, ask about it.
 
 - Propose hex values from color descriptions, such as "biru dongker", and show them per role.
 - Check the contrast of `ink` against `paper`, `surface`, and `highlight` (at least 4.5:1), and of `muted` against `paper` and `surface` (at least 3:1). If it is too low, say so and propose a fix.
@@ -193,7 +214,7 @@ Font files go into the style's `fonts/` folder. Take one from a built-in preset 
 ## Hal yang dihindari
 ```
 
-For a complete example, read `<skill-dir>/presets/doodle/STYLE.md`.
+For a complete example, read `<plugin-root>/presets/doodle/STYLE.md`.
 
 Show the full draft, then **STOP** and wait for approval before saving.
 
@@ -208,4 +229,4 @@ Write it from the approved `STYLE.md`, at the code stage. The built-in presets a
   - `Background`: a component that returns SVG for a 1080 x 1920 screen.
 - Optionally export extras the style needs, such as `tints` (fill colors per kind of component) or its own `Packet` (props: `PacketProps`). Record them in `STYLE.md`.
 - Draw the background in code, since a preset only carries `STYLE.md`, `style.tsx`, and `fonts/`.
-- The animation rules of `coding.md` apply here too.
+- The animation rules of `../code/SKILL.md` apply here too.

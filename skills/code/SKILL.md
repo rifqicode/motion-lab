@@ -1,13 +1,36 @@
+---
+name: code
+description: 'Motion Lab stage: implement or fix the video code and validate it.'
+argument-hint: '[video id]'
+disable-model-invocation: true
+---
+
 # Coding a video
+
+`<plugin-root>` is the `../..` folder. Paths starting with `../` are relative to this skill's folder.
+
+## When run as `/motion-lab:code`
+
+Skip this section if you are reading this file as part of the full workflow.
+
+Run only this stage for: $ARGUMENTS
+
+1. Read `../motion-lab/SKILL.md` for the shared rules.
+2. The argument is a video ID. With no argument, list `~/.motion-lab/videos/` and ask which one. If there are no videos, ask the user to run `/motion-lab:content-brief` first.
+3. Required input: the approved visual concept and `STYLE.md`. A file existing does not mean it is approved; ask if unsure. If they are missing, ask the user to run `/motion-lab:visual-concept <id>` first.
+4. Follow this guide and "Commands" in `../motion-lab/SKILL.md`. Offer `studio`. If this stage already has output, treat the request as a revision and follow "Change impact" in `../motion-lab/SKILL.md`.
+5. Stop when `check` passes, without rendering. Name the next command: `/motion-lab:render <id>`.
+
+## Guide
 
 Turns the approved script, voice, visual concept, and style into `Video.tsx`.
 
 **Input:** `script.md`, `STYLE.md`, and `voice.json` in `~/.motion-lab/videos/<id>/`. A video with an own recording has no `voice.json`.
 **Output:** `Video.tsx` and `style.tsx` in that folder that pass `check`.
 
-If the folder has no `style.tsx`, write it first, following "Writing style.tsx" in `style.md`.
+If the folder has no `style.tsx`, write it first, following "Writing style.tsx" in `../style/SKILL.md`.
 
-First read `engine/src/kit/index.ts`, then `stage.tsx`, `objects.tsx`, and `motion.ts` in the same folder for the props you use. If they differ from this guide, the code is right.
+First read `<plugin-root>/engine/src/kit/index.ts`, then `stage.tsx`, `objects.tsx`, and `motion.ts` in the same folder for the props you use. If they differ from this guide, the code is right.
 
 ## Skeleton
 
@@ -75,7 +98,7 @@ The kit is only a set of helpers. Draw the main objects of the visual concept yo
 
 ## Check
 
-Run `check` from `SKILL.md`. It reports the scene, the second, and the problem.
+Run `check` from `../motion-lab/SKILL.md`. It reports the scene, the second, and the problem.
 
 - **Errors** must be fixed. If it still fails after 3 attempts, stop and show the errors to the user.
 - **Warnings** are fixed where possible. Tell the user which ones remain and why.

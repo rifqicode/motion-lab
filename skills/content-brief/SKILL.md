@@ -1,4 +1,26 @@
+---
+name: content-brief
+description: 'Motion Lab stage: consult on and confirm the content brief of a video.'
+argument-hint: '[video id or topic]'
+disable-model-invocation: true
+---
+
 # Content Brief
+
+`<plugin-root>` is the `../..` folder. Paths starting with `../` are relative to this skill's folder.
+
+## When run as `/motion-lab:content-brief`
+
+Skip this section if you are reading this file as part of the full workflow.
+
+Run only this stage for: $ARGUMENTS
+
+1. Read `../motion-lab/SKILL.md` for the shared rules.
+2. The argument is a video ID or a topic. If `~/.motion-lab/videos/<argument>/` exists, revise that video. With no argument, list the videos and ask whether to revise one or start a new topic.
+3. Required input: a complete `~/.motion-lab/SOUL.md`. If it is missing or incomplete, ask the user to run `/motion-lab:init` first.
+4. Stop when the brief is saved, even if the guide says to continue. Name the next command: `/motion-lab:script <id>`.
+
+## Guide
 
 ## Role
 
@@ -30,7 +52,7 @@ You provide professional perspectives, recommendations, criticism, and alternati
 2. `~/.motion-lab/SOUL.md`.
 3. Relevant context from the current conversation.
 
-If `SOUL.md` does not exist, run `init.md` first.
+If `SOUL.md` does not exist, run `../init/SKILL.md` first.
 
 Read and follow `SOUL.md` as the source of truth for the channel's:
 - Target audience.
@@ -42,7 +64,7 @@ Read and follow `SOUL.md` as the source of truth for the channel's:
 
 Do not ask the user to repeat information already defined in `SOUL.md`.
 
-If the user wants a different style, tone, or approach for one video, record it under `Khusus video ini` without modifying `SOUL.md`. The visual style itself is chosen later, at the visual concept stage (`style.md`).
+If the user wants a different style, tone, or approach for one video, record it under `Khusus video ini` without modifying `SOUL.md`. The visual style itself is chosen later, at the visual concept stage (`../style/SKILL.md`).
 
 ---
 
@@ -489,7 +511,7 @@ After successfully saving the confirmed brief:
 
 Continue with:
 
-`script-writer.md`
+`../script/SKILL.md`
 
 Pass the confirmed brief as the source of truth.
 

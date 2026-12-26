@@ -1,6 +1,6 @@
 # Recording and timing
 
-Use this guide only when the user records their own voice. The default is text-to-speech, see `voice.md`.
+Use this guide only when the user records their own voice. The default is text-to-speech, see `../voice/SKILL.md`.
 
 The engine cannot add an own recording to the video: the timing is written by hand and the MP4 is silent. Tell the user this before they record.
 
@@ -222,7 +222,7 @@ If any check fails, fix it or ask the user for clarification.
 
 Once timing is validated, save the `Timing` section in `script.md`.
 
-Then continue with `visual-concept.md`.
+Then continue with `../visual-concept/SKILL.md`.
 
 ## A new recording
 

@@ -1,6 +1,27 @@
+---
+name: init
+description: 'Motion Lab stage: create or change the channel identity (SOUL.md).'
+argument-hint: '[what to change]'
+disable-model-invocation: true
+---
+
 # Init
 
-Creates `~/.motion-lab/SOUL.md`, the channel identity used by every video: who it is for and how it speaks. How it looks belongs in `STYLE.md`, see `style.md`.
+`<plugin-root>` is the `../..` folder. Paths starting with `../` are relative to this skill's folder.
+
+## When run as `/motion-lab:init`
+
+Skip this section if you are reading this file as part of the full workflow.
+
+Run only this stage for: $ARGUMENTS
+
+1. Read `../motion-lab/SKILL.md` for the shared rules.
+2. Follow this guide and "Updating channel identity" in `../motion-lab/SKILL.md`, including approval before saving.
+3. Stop when `SOUL.md` is saved. Name the next command: `/motion-lab:content-brief <topic>`.
+
+## Guide
+
+Creates `~/.motion-lab/SOUL.md`, the channel identity used by every video: who it is for and how it speaks. How it looks belongs in `STYLE.md`, see `../style/SKILL.md`.
 
 Run this when the file does not exist, or when the user asks to change the channel identity. If the file exists but a required section is empty, ask about that section only.
 
@@ -15,15 +36,15 @@ Required, 25% each:
 
 Optional: Posisi channel, Suara narator, Style default. Offer them once when creating a new `SOUL.md` and leave out the ones the user does not need. Without them, `SOUL.md` is still complete.
 
-Do not ask about duration; the length of a video follows its content. Visual preferences do not belong here. If an existing `SOUL.md` has sections about looks, offer to move their content into a style preset (`style.md`) and remove them after approval.
+Do not ask about duration; the length of a video follows its content. Visual preferences do not belong here. If an existing `SOUL.md` has sections about looks, offer to move their content into a style preset (`../style/SKILL.md`) and remove them after approval.
 
 ## How to ask
 
-These rules also apply to `style.md`.
+These rules also apply to `../style/SKILL.md`.
 
 - Ask one question per turn, starting with the emptiest required section.
 - Give 2-4 concrete options, the recommended one first, with the effect of each. The user may always answer in their own words.
-- Score each section as in "Scoring" of `content-brief.md`, and show `Kesiapan: XX% · Belum jelas: [sections]`.
+- Score each section as in "Scoring" of `../content-brief/SKILL.md`, and show `Kesiapan: XX% · Belum jelas: [sections]`.
 - A vague answer such as "yang modern aja" does not fill a section. Ask a follow-up that turns it into something concrete.
 - "Terserah" means use the recommendation. Say which one that is and count it as approved.
 - If the user wants to move on, propose defaults for all remaining sections in one message and let them approve them at once.
@@ -100,7 +121,7 @@ These rules also apply to `style.md`.
 
 ### Style default (optional)
 
-- **Must be clear:** the name of an existing preset, listed as in "Choosing a style" of `style.md`.
+- **Must be clear:** the name of an existing preset, listed as in "Choosing a style" of `../style/SKILL.md`.
 - **Ask:** "Preset style mana yang jadi default?" Describe each preset from its "Mood dan kesan".
   1. (Rekomendasi) The preset that fits the audience and tone best.
   2. Other presets.

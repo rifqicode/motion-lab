@@ -1,4 +1,27 @@
+---
+name: script
+description: 'Motion Lab stage: write or revise the narration script, reading copy, and TTS copy.'
+argument-hint: '[video id]'
+disable-model-invocation: true
+---
+
 # Script Writer
+
+`<plugin-root>` is the `../..` folder. Paths starting with `../` are relative to this skill's folder.
+
+## When run as `/motion-lab:script`
+
+Skip this section if you are reading this file as part of the full workflow.
+
+Run only this stage for: $ARGUMENTS
+
+1. Read `../motion-lab/SKILL.md` for the shared rules.
+2. The argument is a video ID. With no argument, list `~/.motion-lab/videos/` and ask which one. If there are no videos, ask the user to run `/motion-lab:content-brief` first.
+3. Required input: the confirmed brief in `script.md`. A file existing does not mean it is approved; ask if unsure. If it is missing, ask the user to run `/motion-lab:content-brief` first.
+4. If this stage already has output, treat the request as a revision and follow "Change impact" in `../motion-lab/SKILL.md`.
+5. Stop when the script is approved, even if the guide says to continue. Name the next command: `/motion-lab:voice <id>`.
+
+## Guide
 
 Turns a confirmed content brief into a complete, scene-by-scene narration script.
 
@@ -16,7 +39,6 @@ Your job is not simply to turn bullet points into sentences. Develop the approve
 
 1. Confirmed brief in `~/.motion-lab/videos/<id>/script.md`.
 2. Channel identity in `~/.motion-lab/SOUL.md`.
-3. Pronunciation dictionary in `<skill-dir>/pengucapan.json`.
 
 ## Output
 
@@ -29,7 +51,7 @@ Generate two additional files in the same video directory:
 
 All three files must represent the same narration, in the same order.
 
-If the brief is not confirmed, return to `content-brief.md`.
+If the brief is not confirmed, return to `../content-brief/SKILL.md`.
 
 Do not fill missing creative decisions with guesses.
 
@@ -435,8 +457,7 @@ The voice reads everything with Indonesian pronunciation, so English terms are s
 
 For every English word, including common ones such as "app" and "code":
 
-1. If the term is in `<skill-dir>/pengucapan.json`, use that spelling. The dictionary is shared by all videos and overrides the rules. Ignore case and match the longest term first.
-2. Otherwise, say the word in English, write that sound with Indonesian letters, and add the term to the dictionary:
+1. Say the word in English and write that sound with Indonesian letters:
 
 | English sound | Write | Example |
 | --- | --- | --- |
@@ -454,15 +475,14 @@ For every English word, including common ones such as "app" and "code":
 | sh | sy | shard = syard |
 | th | t | health = helt |
 
-3. Drop silent letters and final consonants that are hard to say: point = poin, project = projek.
-4. Spell abbreviations by their English letter names: API = e pi ai.
-5. Keep the normal spelling when Indonesian pronunciation is already close, such as server, robin, and database.
+2. Drop silent letters and final consonants that are hard to say: point = poin, project = projek.
+3. Spell abbreviations by their English letter names: API = e pi ai.
+4. Keep the normal spelling when Indonesian pronunciation is already close, such as server, robin, and database.
 
 - Keep prefixes and suffixes: "code-nya" becomes "kod-nya", "di-setting" becomes "di-seting".
 - Spell a term the same way in the whole video.
 - Change only the spelling, never the words or their order. "Narasi" and `bacaan.md` keep the normal spelling.
-- In the dictionary, use the base term in lowercase without prefixes or suffixes, and leave out words that keep their normal spelling. Do not change an existing entry unless the user says it sounds wrong.
-- When the user says a term sounds wrong, fix it in both `tts.md` and the dictionary, so it stays right in later videos.
+- When the user says a term sounds wrong, fix it in `tts.md`.
 
 ---
 
@@ -475,13 +495,13 @@ Verify that:
 3. The story order fits the chosen narrative structure, and every scene follows from the previous one.
 4. The narration sounds natural when read aloud and is clear without seeing the screen.
 5. `bacaan.md` and `tts.md` have the same sentences in the same order as the `Narasi` columns.
-6. Every English word in `tts.md` follows `pengucapan.json` or the spelling rules, and new spellings are in the dictionary.
+6. Every English word in `tts.md` follows the spelling rules.
 
 Show the script and `Perlu dicek`, and give the paths of `bacaan.md` and `tts.md`.
 
 **STOP:** Wait for the user to approve the script.
 
-Once approved, continue with `voice.md`, or with `recording.md` if the user records their own voice.
+Once approved, continue with `../voice/SKILL.md`, or with `../voice/recording.md` if the user records their own voice.
 
 ---
 
