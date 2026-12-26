@@ -34,7 +34,11 @@ Turns a confirmed brief into a scene-by-scene narration. Act as storyteller, tec
 - Without them in the brief, choose a fitting structure; usually hook, context, development, resolution, closing.
 - Each scene builds on the previous one. Introduce a concept only after showing why it matters.
 - **Hook:** a recognizable situation, question, or problem, following the `SOUL.md` pattern without copying it word for word. No promise the video cannot keep.
-- **Closing:** answer the hook, deliver the takeaway, follow the `SOUL.md` closing, and end with one specific question about the viewer's experience or choice. No "Gimana menurut lo?", no engagement bait, no new topic.
+- **Closing:** resolve the central question, conflict, or situation established by the story. Deliver the strongest payoff, insight, consequence, or takeaway.
+- The final sentence should feel like the natural destination of the story, not an appended engagement prompt.
+- A viewer question is optional. Use one only when it creates a meaningful discussion directly related to the topic.
+- Do not mechanically repeat the takeaway or summarize everything already explained.
+- Do not introduce a new topic or unrelated information.
 
 A scene is a narrative unit: start one when the situation, components, question, or stage of understanding changes, not because a sentence is long.
 
@@ -70,7 +74,7 @@ Verify claims that matter, especially database or framework behavior, versions, 
 3. Development: [Main explanation]
 4. Problem: [What goes wrong, if applicable]
 5. Resolution: [How it is resolved, if applicable]
-6. Closing: [Answer, takeaway, and comment question]
+6. Closing: [Story resolution / strongest payoff]
 
 ### Scene 1 - Hook
 
@@ -131,7 +135,7 @@ Write each sentence exactly as in `Narasi`: normal spelling, English terms in En
 
 ## Finish
 
-Check that the closing answers the hook and ends with the question, the scenes flow without the screen, and the three files match. Show the script and `Perlu dicek`, give the other two paths, and **STOP** for approval. Then continue with `../voice/SKILL.md`, or `../voice/recording.md` for an own voice.
+Check that the closing resolves the hook or central conflict, the scenes flow without the screen, and the three files match. A viewer question is not required. Show the script and `Perlu dicek`, give the other two paths, and **STOP** for approval. Then continue with `../voice/SKILL.md`, or `../voice/recording.md` for an own voice.
 
 ## Revisions
 

@@ -40,6 +40,9 @@ Treat the video as one continuous story: find the core message, what the audienc
 - One focal point per moment. Reveal progressively and keep text and diagrams readable. Do not turn everything into boxes and arrows, or copy the narration as text.
 - Keep recurring objects consistent and connect scenes (move, expand, transform, follow) instead of resetting. Vary composition when the story needs it.
 - `STYLE.md` sets mood, colors, fonts, background, shapes, motion, and text. If a scene needs something else, propose an adjustment (`../style/SKILL.md`); never change it silently. Engine objects are optional helpers, not templates.
+- **Story progression:** visuals follow the evolution of the audience's understanding, not a sentence-by-sentence illustration of the narration. Each visual change must advance the explanation: establish the question, expose the conflict, reveal the mechanism, or clarify the consequence.
+- **Visual payoff:** identify the strongest visual payoff in the story. The closing visual should resolve or complete the visual idea by showing the outcome, consequence, or causal relationship. Prefer transforming or recomposing existing elements over introducing unrelated new ones. Do not force a dramatic finale when a clear, quiet resolution works better.
+- **Flexible visual language:** the selected style is an identity, not a restriction on how accurately a concept can be represented. Technical diagrams may use precise geometry, alignment, timelines, lanes, or spatial relationships even in a hand-drawn style. Use monospace labels when they improve code or technical notation readability. Let diagram density follow the complexity of the mechanism; never sacrifice accuracy or readability to preserve a decorative look.
 
 ## Timing
 
