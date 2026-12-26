@@ -1,9 +1,9 @@
-// Usage: npm run voice -- <video-folder> [--voice M1] [--json]
+// Usage: npm run voice -- <video-folder> [--engine supertonic|voxcpm] [--voice <name>] [--json]
 import {parseArgs} from 'node:util';
 import {userPath} from './cli.ts';
-import {generateVoice, VoiceError, type VoiceResult} from './tts/voice.ts';
+import {ENGINES, generateVoice, VoiceError, type VoiceResult} from './tts/voice.ts';
 
-const usage = 'Usage: npm run voice -- <video-folder> [--voice M1] [--json]';
+const usage = 'Usage: npm run voice -- <video-folder> [--engine supertonic|voxcpm] [--voice <name>] [--json]';
 const json = process.argv.includes('--json');
 const fail = (error: string, status: number, extra = {}) => {
   if (json) console.log(JSON.stringify({ok: false, error, ...extra}));
@@ -13,8 +13,10 @@ const fail = (error: string, status: number, extra = {}) => {
 
 const argumentsOf = () => {
   try {
-    const {positionals, values} = parseArgs({allowPositionals: true, options: {voice: {type: 'string'}, json: {type: 'boolean'}}});
-    return positionals.length === 1 ? {folder: positionals[0], voice: values.voice} : undefined;
+    const {positionals, values} = parseArgs({allowPositionals: true, options: {engine: {type: 'string'}, voice: {type: 'string'}, json: {type: 'boolean'}}});
+    const engine = ENGINES.find((name) => name === values.engine);
+    if (positionals.length !== 1 || (values.engine !== undefined && !engine)) return undefined;
+    return {folder: positionals[0], engine, voice: values.voice};
   } catch {
     return undefined;
   }
@@ -37,7 +39,7 @@ if (!args) fail(usage, 2);
 else {
   try {
     const folder = userPath(args.folder);
-    const result = await generateVoice({folder, voice: args.voice});
+    const result = await generateVoice({folder, engine: args.engine, voice: args.voice});
     console.log(json ? JSON.stringify({ok: true, ...result}) : table(result));
   } catch (error) {
     fail(`Voice failed.\n${(error as Error).message}`, 1, error instanceof VoiceError ? {sentences: error.sentences} : {});

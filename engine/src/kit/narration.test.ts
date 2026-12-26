@@ -36,6 +36,10 @@ test('scenes and sentences come from the voice, relative to the scene', () => {
   assert.equal(scenes[1].at('baik'), 2);
 });
 
+test('a VoxCPM voice name is accepted', () => {
+  assert.equal(sceneOf({...ONE, voice: 'voxcpm:soft'}).durationSec, 6);
+});
+
 test('at() estimates a time from the character position, rounded to milliseconds', () => {
   // "tiga" starts after 9 of the 19 characters: 0.3 + 5 * 9 / 19
   assert.equal(sceneOf(ONE).at('tiga'), 2.668);

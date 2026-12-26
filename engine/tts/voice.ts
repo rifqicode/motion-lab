@@ -7,6 +7,7 @@ import {analyze, layout, limit, problemOf, readWav, writeWav} from './audio.ts';
 import {acquireLock} from './lock.ts';
 import {fingerprintOf, readSentences, sha256, VOICE_VERSION, type Sentence, type VoiceData, type VoiceScene, RECORDING} from './script.ts';
 import {MODEL_FILES, readConfig} from './setup.ts';
+import {readReferenceVoice, speakWithVoxcpm, stopLeftoverSession, voxcpmKey, type ColabTimeouts} from './voxcpm.ts';
 
 const SYNTH = join(import.meta.dirname, 'synth.py');
 const THREADS = 4;
@@ -20,11 +21,21 @@ const TARGET_LUFS = -16;
 const TARGET_PEAK_DB = -1.5;
 // Only the starting point for equalizing; the joined audio is normalized afterwards.
 const SENTENCE_LEVEL = 0.1;
+export const ENGINES = ['supertonic', 'voxcpm'] as const;
+type Engine = (typeof ENGINES)[number];
+const DEFAULT_VOICES: Record<Engine, string> = {supertonic: 'M1', voxcpm: 'soft'};
+/** Marks a VoxCPM voice in voice.json. */
+const VOXCPM_PREFIX = 'voxcpm:';
 
 type VoiceOptions = {
   folder: string;
-  /** Defaults to the voice the folder already has, then to M1. */
+  /** Defaults to the engine the folder already uses, then to Supertonic. */
+  engine?: Engine;
+  /** Defaults to the voice the folder already has for that engine, then to M1 or soft. */
   voice?: string;
+  /** For the `colab` CLI. */
+  env?: NodeJS.ProcessEnv;
+  colabTimeouts?: Partial<ColabTimeouts>;
   home?: string;
   /** Receives progress and the output of Python. */
   log?: (text: string) => void;
@@ -79,11 +90,12 @@ const installation = (home: string, voice: string) => {
   return {dir, python};
 };
 
-/** The voice the folder has now, so running again does not change it unnoticed. */
-const currentVoice = (folder: string): string | undefined => {
+/** The engine and voice the folder has now, so running again does not change them unnoticed. */
+const currentVoice = (folder: string): {engine: Engine; voice: string} | undefined => {
   try {
     const {voice} = JSON.parse(readFileSync(join(folder, 'voice.json'), 'utf8'));
-    return typeof voice === 'string' && voice !== RECORDING ? voice : undefined;
+    if (typeof voice !== 'string' || voice === RECORDING) return undefined;
+    return voice.startsWith(VOXCPM_PREFIX) ? {engine: 'voxcpm', voice: voice.slice(VOXCPM_PREFIX.length)} : {engine: 'supertonic', voice};
   } catch {
     return undefined;
   }
@@ -278,13 +290,19 @@ const assemble = async (folder: string, sentences: Sentence[]) => {
 };
 
 export const generateVoice = async (options: VoiceOptions): Promise<VoiceResult> => {
-  const {folder, voice = currentVoice(folder) ?? 'M1', home = homedir(), log = (text) => void process.stderr.write(text)} = options;
+  const {folder, home = homedir(), env = process.env, log = (text) => void process.stderr.write(text)} = options;
+  const current = currentVoice(folder);
+  const engine = options.engine ?? current?.engine ?? 'supertonic';
+  const name = options.voice ?? (current?.engine === engine ? current.voice : DEFAULT_VOICES[engine]);
+  const voice = engine === 'voxcpm' ? `${VOXCPM_PREFIX}${name}` : name;
   const sentences = readSentences(folder);
   const ids = sentences.map(({id}) => id);
-  const {dir, python} = installation(home, voice);
+  const reference = engine === 'voxcpm' ? readReferenceVoice(home, name) : undefined;
+  const supertonic = reference ? undefined : installation(home, name);
   const release = acquireLock(join(folder, '.voice.lock'));
   try {
     for (const name of readdirSync(folder)) if (name.startsWith('.voice-tmp-')) rmSync(join(folder, name), {recursive: true, force: true});
+    await stopLeftoverSession(folder, env, log, options.colabTimeouts);
     const previous = readManifest(folder);
     refuseForeign(folder, ids, previous);
     const manifest: Manifest = previous ?? {owned: {}, keys: {}};
@@ -292,7 +310,8 @@ export const generateVoice = async (options: VoiceOptions): Promise<VoiceResult>
     const space = workspace(folder, manifest);
     try {
       space.save();
-      const keyOf = ({spoken}: Sentence) => sha256(JSON.stringify(['supertonic-3', voice, LANG, SETTINGS, spoken]));
+      const keyOf = ({spoken}: Sentence) =>
+        reference ? voxcpmKey(reference, spoken) : sha256(JSON.stringify(['supertonic-3', voice, LANG, SETTINGS, spoken]));
 
       // Cached audio is found by content, so sentences that only moved are not made again.
       const onDisk = new Map<string, Buffer>();
@@ -312,38 +331,55 @@ export const generateVoice = async (options: VoiceOptions): Promise<VoiceResult>
       }
 
       const failures: SentenceFailure[] = [];
-      const workers = Math.min(MAX_WORKERS, todo.length, Math.max(1, Math.floor(availableParallelism() / THREADS)));
+      /** Keeps a generated sentence file, or returns what is wrong with it. */
+      const accept = (sentence: Sentence, file: string) => {
+        try {
+          const content = readFileSync(file);
+          const problem = problemOfFile(content, sentence.spoken);
+          if (problem) return problem;
+          space.publish(sentence.id, keyOf(sentence), content);
+          log(`${sentence.id} done\n`);
+        } catch (cause) {
+          return (cause as Error).message;
+        }
+      };
       log(`Generating ${todo.length} sentence(s), reusing ${reused.length}.\n`);
-      await Promise.all(
-        Array.from({length: workers}, async (_, w) => {
-          const mine = todo.filter((_, i) => i % workers === w);
-          const items: Item[] = mine.map(({id, spoken}) => ({id, text: spoken, out: join(space.temp, `${id}.wav`)}));
-          const jobFile = join(space.temp, `job-${w}.json`);
-          writeFileSync(jobFile, JSON.stringify({voice, lang: LANG, threads: THREADS, settings: SETTINGS, items}));
-          const left = new Map(mine.map((sentence) => [sentence.id, sentence]));
-          const crash = await runPython(python, dir, jobFile, ({id, error}) => {
-            const sentence = left.get(id);
-            if (!sentence) return;
-            left.delete(id);
-            let problem = error;
-            let content: Buffer | undefined;
-            if (!problem) {
-              try {
-                content = readFileSync(join(space.temp, `${id}.wav`));
-                problem = problemOfFile(content, sentence.spoken);
-              } catch (cause) {
-                problem = (cause as Error).message;
-              }
-            }
-            if (problem) failures.push({id, error: problem});
-            else {
-              space.publish(id, keyOf(sentence), content!);
-              log(`${id} done\n`);
-            }
-          }, log);
-          for (const id of left.keys()) failures.push({id, error: crash ?? 'Python returned no result'});
-        }),
-      );
+      if (reference && todo.length) {
+        const byId = new Map(todo.map((sentence) => [sentence.id, sentence]));
+        failures.push(
+          ...(await speakWithVoxcpm({
+            folder,
+            temp: space.temp,
+            voice: reference,
+            items: todo.map(({id, spoken}) => ({id, text: spoken})),
+            accept: (id, file) => accept(byId.get(id)!, file),
+            env,
+            log,
+            timeouts: options.colabTimeouts,
+          })),
+        );
+      }
+      if (supertonic) {
+        const {dir, python} = supertonic;
+        const workers = Math.min(MAX_WORKERS, todo.length, Math.max(1, Math.floor(availableParallelism() / THREADS)));
+        await Promise.all(
+          Array.from({length: workers}, async (_, w) => {
+            const mine = todo.filter((_, i) => i % workers === w);
+            const items: Item[] = mine.map(({id, spoken}) => ({id, text: spoken, out: join(space.temp, `${id}.wav`)}));
+            const jobFile = join(space.temp, `job-${w}.json`);
+            writeFileSync(jobFile, JSON.stringify({voice, lang: LANG, threads: THREADS, settings: SETTINGS, items}));
+            const left = new Map(mine.map((sentence) => [sentence.id, sentence]));
+            const crash = await runPython(python, dir, jobFile, ({id, error}) => {
+              const sentence = left.get(id);
+              if (!sentence) return;
+              left.delete(id);
+              const problem = error ?? accept(sentence, join(space.temp, `${id}.wav`));
+              if (problem) failures.push({id, error: problem});
+            }, log);
+            for (const id of left.keys()) failures.push({id, error: crash ?? 'Python returned no result'});
+          }),
+        );
+      }
       if (failures.length) throw new VoiceError(failures.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)));
 
       const {wav, durationSec, scenes} = await assemble(folder, sentences);
