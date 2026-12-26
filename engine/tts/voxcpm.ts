@@ -1,7 +1,6 @@
 /** Speaks sentences with VoxCPM2 on a Colab T4, through the `colab` CLI. */
 import {spawn, type ChildProcess} from 'node:child_process';
-import {randomUUID} from 'node:crypto';
-import {existsSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {sha256} from './script.ts';
 
@@ -11,9 +10,9 @@ const PACKAGES = ['voxcpm==2.0.3', 'soundfile'];
 const MODEL = 'openbmb/VoxCPM2';
 const SETTINGS = {cfg_value: 2.0, inference_timesteps: 10};
 const SEEDS = [42, 43, 44];
-/** The Colab session of the run that is using this video folder. */
-const SESSION_FILE = '.voice.colab';
-const SESSION_NAME = /^motion-lab-[0-9a-f]+$/;
+/** Shared Colab runtime so model weights stay cached between voice generations. */
+const SESSION_NAME = 'motion-lab-voxcpm2';
+const LEGACY_SESSION_NAME = /^motion-lab-[0-9a-f]{8}$/;
 const INSTALL_HINT = 'Install it with `uv tool install --python 3.12 google-colab-cli==0.8.1`, then run `colab sessions` once to log in.';
 
 export type ColabTimeouts = {new: number; install: number; exec: number; execPerSentence: number; file: number; stop: number};
@@ -81,22 +80,21 @@ const colab = ({env, log}: Run, args: string[], timeoutMs: number, options: {det
     });
   });
 
-/** Stops the session and forgets it; a session that cannot be stopped stays recorded for the next run. */
-const stopSession = async (run: Run, folder: string, name: string, timeoutMs: number) => {
-  // Detached, so a second Ctrl+C does not interrupt the stop.
-  const {error, output} = await colab(run, ['stop', '-s', name], timeoutMs, {detached: true});
-  if (!error || /not found/i.test(output)) rmSync(join(folder, SESSION_FILE), {force: true});
-  else run.log(`Could not stop the Colab session ${name}; it may still use compute units. Run \`colab stop -s ${name}\`.\n${error}\n`);
-};
-
-/** Stops the session a killed run left behind. */
-export const stopLeftoverSession = async (folder: string, env: NodeJS.ProcessEnv, log: (text: string) => void, timeouts: Partial<ColabTimeouts> = {}) => {
-  const file = join(folder, SESSION_FILE);
-  if (!existsSync(file)) return;
-  const name = readFileSync(file, 'utf8').trim();
-  if (!SESSION_NAME.test(name)) return rmSync(file);
-  log(`Stopping the Colab session an earlier run left behind: ${name}\n`);
-  await stopSession({env, log}, folder, name, {...TIMEOUTS, ...timeouts}.stop);
+/** Finds our persistent T4 runtime. Never attach to an unrelated Colab session. */
+const reusableSession = (stdout: string) => {
+  const sessions = stdout.split(/[\\r\\n]+/).flatMap((line) => {
+    const match = line.match(/^\\[([^\\]]+)\\]\\s+\\S+\\s+\\|\\s+Hardware:\\s*([^|]+)\\s*\\|/);
+    return match ? [{name: match[1], hardware: match[2].trim().toUpperCase()}] : [];
+  });
+  const stable = sessions.find(({name}) => name === SESSION_NAME);
+  if (stable) {
+    if (stable.hardware !== 'T4') throw new Error(`Colab session ${SESSION_NAME} exists but uses ${stable.hardware}, not T4.`);
+    return stable.name;
+  }
+  const legacy = sessions.filter(({name, hardware}) => LEGACY_SESSION_NAME.test(name) && hardware === 'T4');
+  if (legacy.length === 1) return legacy[0].name;
+  if (legacy.length > 1) throw new Error(`Found multiple legacy MotionLab T4 sessions: ${legacy.map(({name}) => name).join(', ')}. Stop all but the one to keep, then retry.`);
+  return undefined;
 };
 
 type Job = {
@@ -116,17 +114,16 @@ type Job = {
 export const speakWithVoxcpm = async ({folder, temp, voice, items, accept, env, log, timeouts}: Job) => {
   const limits = {...TIMEOUTS, ...timeouts};
   const run = {env, log};
-  const name = `motion-lab-${randomUUID().slice(0, 8)}`;
+  let name = SESSION_NAME;
   let interrupted = false;
   let current: ChildProcess | undefined;
-  let recorded = false;
   const interrupt = () => {
     interrupted = true;
     log('Interrupted; stopping the Colab session.\n');
     current?.kill('SIGKILL');
   };
   const checkInterrupted = () => {
-    if (interrupted) throw new Error('Interrupted; the Colab session was stopped. Sentences that succeeded are kept.');
+    if (interrupted) throw new Error('Interrupted; the Colab session was left running for reuse. Sentences that succeeded are kept.');
   };
   const step = async (args: string[], timeoutMs: number) => {
     checkInterrupted();
@@ -143,15 +140,18 @@ export const speakWithVoxcpm = async ({folder, temp, voice, items, accept, env, 
   const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
   for (const signal of signals) process.on(signal, interrupt);
   try {
-    // Fails here, before a session is recorded, if colab is missing or not logged in.
-    const ready = await step(['sessions'], limits.file);
-    if (ready.error) throw new Error(`${ready.error}\nIf you are not logged in, run \`colab sessions\` yourself once.`);
-    writeFileSync(join(folder, SESSION_FILE), `${name}\n`);
-    recorded = true;
-    log(`Starting Colab session ${name} (T4). If this run is killed, stop it with: colab stop -s ${name}\n`);
-    // Detached, so Ctrl+C lets it finish: a half-made session cannot be stopped by name.
-    const created = await colab(run, ['new', '-s', name, '--gpu', 'T4'], limits.new, {detached: true});
-    if (created.error) throw new Error(`${created.error}\nCheck \`colab sessions\` for a session left running.`);
+    // List server-side assignments first and reuse our persistent T4 runtime when available.
+    const listed = await step(['sessions'], limits.file);
+    if (listed.error) throw new Error(`${listed.error}\\nIf you are not logged in, run \`colab sessions\` yourself once.`);
+    const existing = reusableSession(listed.stdout);
+    name = existing ?? SESSION_NAME;
+    if (existing) {
+      log(`Reusing active Colab T4 session ${name}; downloaded model files remain cached.\\n`);
+    } else {
+      log(`Creating persistent Colab T4 session ${name}. It will remain available for future runs. Stop it manually with: colab stop -s ${name}\\n`);
+      const allocation = await colab(run, ['new', '-s', name, '--gpu', 'T4'], limits.new, {detached: true});
+      if (allocation.error) throw new Error(`${allocation.error}\\nCheck \`colab sessions\` for a session left running.`);
+    }
     await must(['install', '-s', name, ...PACKAGES], limits.install);
     await must(['upload', '-s', name, voice.wav, '/content/ref.wav'], limits.file);
 
@@ -193,7 +193,6 @@ export const speakWithVoxcpm = async ({folder, temp, voice, items, accept, env, 
     }
     return items.flatMap(({id}) => (failures.has(id) ? [{id, error: failures.get(id)!}] : []));
   } finally {
-    if (recorded) await stopSession(run, folder, name, limits.stop);
     for (const signal of signals) process.off(signal, interrupt);
     // A signal during `new` or the last step must still end the run.
     checkInterrupted();
