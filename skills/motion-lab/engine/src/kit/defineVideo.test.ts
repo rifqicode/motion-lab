@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {defineVideo, readingWarnings, type SceneDef, type VideoDef} from './defineVideo.ts';
+import {defineVideo, type SceneDef, type VideoDef} from './defineVideo.ts';
 
 const scene = (over: Partial<SceneDef> = {}): SceneDef => ({id: 'a', durationSec: 5, Component: () => null, ...over});
 const video = (over: Partial<VideoDef> = {}): VideoDef => ({theme: 'doodle', scenes: [scene()], ...over});
@@ -18,8 +18,11 @@ const invalid: [string, VideoDef, RegExp][] = [
   ['a zero duration', video({scenes: [scene({durationSec: 0})]}), /scenes\[0\]\.durationSec/],
   ['a NaN duration', video({scenes: [scene({durationSec: NaN})]}), /scenes\[0\]\.durationSec/],
   ['a missing component', video({scenes: [scene({Component: undefined})]}), /scenes\[0\]\.Component/],
-  ['a text after the scene ends', video({scenes: [scene({texts: [{atSec: 5, text: 'x'}]})]}), /texts\[0\]\.atSec/],
-  ['an empty text', video({scenes: [scene({texts: [{atSec: 1, text: ' '}]})]}), /texts\[0\]\.text: is empty/],
+  ['a sentence after the scene ends', video({scenes: [scene({sentences: [{atSec: 5, text: 'x'}]})]}), /sentences\[0\]\.atSec: must be inside/],
+  ['sentences out of order', video({scenes: [scene({sentences: [{atSec: 2, text: 'x'}, {atSec: 1, text: 'y'}]})]}), /sentences\[1\]\.atSec: must be after/],
+  ['a sentence ending after the next one starts', video({scenes: [scene({sentences: [{atSec: 1, endSec: 3, text: 'x'}, {atSec: 2, text: 'y'}]})]}), /sentences\[0\]\.endSec/],
+  ['a sentence ending after the scene', video({scenes: [scene({sentences: [{atSec: 1, endSec: 6, text: 'x'}]})]}), /sentences\[0\]\.endSec/],
+  ['an empty sentence', video({scenes: [scene({sentences: [{atSec: 1, text: ' '}]})]}), /sentences\[0\]\.text: is empty/],
 ];
 for (const [name, input, message] of invalid) {
   test(`defineVideo rejects ${name}`, () => assert.throws(() => defineVideo(input), message));
@@ -27,18 +30,4 @@ for (const [name, input, message] of invalid) {
 
 test('defineVideo reports every problem at once', () => {
   assert.throws(() => defineVideo(video({fps: 1, scenes: [scene({durationSec: -1})]})), /fps:[\s\S]*durationSec:/);
-});
-
-test('readingWarnings compares each text with the next one, in playback order', () => {
-  const texts = [{atSec: 3, text: 'kedua'}, {atSec: 2, text: 'pertama'}];
-  assert.deepEqual(readingWarnings([scene({texts})]).map(({scene: id, atSec}) => [id, atSec]), [['a', 2]]);
-  assert.deepEqual(readingWarnings([scene({texts: [{atSec: 1, text: 'cukup'}]}), scene({texts: undefined})]), []);
-});
-
-test('readingWarnings only reports a spoken text when it flashes by', () => {
-  const text = 'dua transfer yang jalan barengan';
-  const at = (endSec?: number) => [{atSec: 0, endSec, text}, {atSec: 0.7, endSec, text}, {atSec: 1.3, endSec, text}];
-  const warned = (endSec?: number) => readingWarnings([scene({durationSec: 3, texts: at(endSec)})]).map(({atSec}) => atSec);
-  assert.deepEqual(warned(3), [0.7]);
-  assert.deepEqual(warned(), [0, 0.7, 1.3]);
 });

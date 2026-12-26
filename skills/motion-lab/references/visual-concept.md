@@ -225,23 +225,7 @@ Use composition changes to maintain visual interest and improve comprehension.
 
 ---
 
-## 7. Presenter
-
-Presenter usage must follow the channel identity in `SOUL.md` and the active theme configuration.
-
-Rules:
-- Only use a presenter when the active theme supports one.
-- Do not invent a presenter for themes that do not have one.
-- The presenter appears only in the first and last scene. `check` warns about any other scene.
-- The presenter may introduce the topic, guide attention, react to an important moment, or close the explanation.
-- Position, pose, and action are free within those two scenes.
-- Avoid using the presenter as decoration.
-
-The presenter should support the explanation, not compete with it.
-
----
-
-## 8. Theme and Visual Identity
+## 7. Theme and Visual Identity
 
 Read the active theme from `SOUL.md`.
 
@@ -256,7 +240,7 @@ The theme controls the visual foundation, including:
 - Typography.
 - Base colors.
 - Supported visual elements.
-- Theme-specific components and presenter availability.
+- Theme-specific components.
 
 The Visual Concept stage decides:
 - Scene composition.
@@ -268,6 +252,8 @@ The Visual Concept stage decides:
 - Visual transitions.
 - Information hierarchy.
 
+The ready-made objects in the engine are optional helpers, not templates.
+
 Respect the theme's constraints.
 
 Do not redesign the channel identity at the video level.
@@ -276,7 +262,7 @@ If a scene needs a visual treatment that conflicts with the active theme, propos
 
 ---
 
-## 9. Timing and Animation Planning
+## 8. Timing and Animation Planning
 
 The approved voice-over is the source of truth for timing.
 
@@ -311,7 +297,7 @@ Never make an animation unnecessarily complicated just because the duration allo
 
 ---
 
-## 10. Review Previous Videos
+## 9. Review Previous Videos
 
 Read the `Konsep visual` sections from the 3 most recent videos, if available.
 
@@ -320,7 +306,6 @@ Look for:
 - Repeated compositions.
 - Repeated visual sequences.
 - Overused transitions.
-- Repetitive presenter usage.
 - Similar visual storytelling patterns.
 
 Avoid unnecessary repetition.
@@ -331,7 +316,7 @@ Consistency in visual identity is good. Repetition in storytelling without a rea
 
 ---
 
-## 11. Visual Concept Workflow
+## 10. Visual Concept Workflow
 
 Follow these steps in order:
 
@@ -363,7 +348,7 @@ Do not proceed to visual implementation or write code before approval.
 
 ---
 
-## 12. Output Format
+## 11. Output Format
 
 Write the result under the `## Konsep visual` section in:
 
@@ -381,7 +366,6 @@ Use this structure, and repeat the scene part for every scene in the script:
 - **Visual approach:** Direct, metaphorical, comparative, abstract, or a combination.
 - **Visual language:** Main objects, visual representations, and design principles.
 - **Visual continuity:** Elements that persist across scenes.
-- **Presenter usage:** What the presenter does in the first and last scene, if the theme has one.
 - **Creative direction:** Overall visual storytelling approach.
 - **Previous video differentiation:** How this video avoids unnecessary repetition.
 
@@ -421,7 +405,7 @@ Use this structure, and repeat the scene part for every scene in the script:
 
 ---
 
-## 13. Quality Checklist
+## 12. Quality Checklist
 
 Before presenting the concept, verify the following:
 
@@ -460,7 +444,6 @@ Before presenting the concept, verify the following:
 ### Channel Identity
 - [ ] Active theme is respected.
 - [ ] Visual direction follows SOUL.md.
-- [ ] The presenter appears only in the first and last scene, and only if the theme has one.
 - [ ] The concept does not unnecessarily repeat recent videos.
 
 ### Technical Accuracy
@@ -470,7 +453,7 @@ Before presenting the concept, verify the following:
 
 ---
 
-## 14. Approval and Revision
+## 13. Approval and Revision
 
 After writing the visual concept:
 

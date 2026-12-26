@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {findProblems, sampleFrames, type Rect, type Sample} from './check.ts';
 
 const sample = (frame: number, line: Rect): Sample => ({
-  frame, shown: 'Halo', brokenImages: [], animations: 0, presenter: false,
+  frame, brokenImages: [], animations: 0,
   texts: [{text: 'Halo', lines: [line], font: 'F', clipped: false, tooLong: false, outsideCard: false}],
 });
 const INSIDE: Rect = [200, 600, 400, 660];
@@ -22,8 +22,8 @@ test('a text near the top or bottom of the screen is only outside the safe area'
   }
 });
 
-test('sampleFrames stays inside each scene and covers short texts', () => {
-  const frames = sampleFrames([{id: 'a', durationSec: 1, texts: [{atSec: 0.6, text: 'x'}, {atSec: 0.7, text: 'y'}]}, {id: 'b', durationSec: 0.2}], 30);
+test('sampleFrames stays inside each scene and covers short sentences', () => {
+  const frames = sampleFrames([{id: 'a', durationSec: 1, sentences: [{atSec: 0.6, text: 'x'}, {atSec: 0.7, text: 'y'}]}, {id: 'b', durationSec: 0.2}], 30);
   assert.ok(frames.some((f) => f >= 18 && f < 21), String(frames));
   assert.deepEqual(frames.filter((f) => f >= 30), [30, 35]);
   assert.deepEqual(frames, [...new Set(frames)].sort((a, b) => a - b));

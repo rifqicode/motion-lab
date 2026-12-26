@@ -1,6 +1,6 @@
 # Technical Implementation Plan — Suara TTS dan Studio
 
-> Status: APPROVED (2026-12-25) · Plan ID: PLAN-20261225-voice-and-studio · Version: 0.2 · Owner: Orchestrator
+> Status: APPROVED (2026-12-25) · Plan ID: PLAN-20261225-voice-and-studio · Version: 0.3 · Owner: Orchestrator
 > Lanjutan dari: PLAN-20261225-creative-engine. TTS dan Studio, yang di sana non-goal, masuk scope di sini.
 
 ## 1. Overview
@@ -9,9 +9,9 @@
 
 **Target outcome:** Dari script yang disetujui, skill menghasilkan MP4 bersuara tanpa langkah manual. User bisa memutar videonya di browser sebelum render.
 
-**Scope:** instalasi TTS di init, command `tts:setup`, `voice`, dan `studio`, timing dan audio di engine, panduan skill, dan migrasi video load balancer sebagai pembuktian.
+**Scope:** instalasi TTS di init, command `tts:setup`, `voice`, dan `studio`, timing dan audio di engine, panduan skill, dan satu video baru sekitar 30 detik tentang cache sebagai pembuktian.
 
-**Non-goals:** voice cloning, command `record`, provider TTS lain, musik, edit visual dengan drag di Studio, migrasi video selain load balancer.
+**Non-goals:** voice cloning, command `record`, provider TTS lain, musik, edit visual dengan drag di Studio, migrasi video lama, termasuk load balancer.
 
 **Keputusan user:**
 - Supertonic 3 dengan suara M1, dipasang di `/tada/tts/supertonic`.
@@ -131,7 +131,7 @@ export default defineVideo({theme: 'doodle', scenes: [
 | AC-04 | MP4 punya audio, dan selisih durasinya dengan video paling banyak 0,1 detik |
 | AC-05 | `studio` memutar video dengan suara dan memperbarui preview setelah kode disimpan |
 | AC-06 | Video lama tanpa `voice.json` tetap lolos `check` |
-| AC-07 | User menilai suara dan sinkron video load balancer sudah pas |
+| AC-07 | User menilai suara dan sinkron video cache sudah pas |
 | AC-08 | `--json` menghasilkan satu objek JSON yang valid, baik saat berhasil maupun gagal |
 
 ### 4.1 Edge cases
@@ -169,7 +169,7 @@ export default defineVideo({theme: 'doodle', scenes: [
 | IMP-03 | `voice`, `voice.json`, dan validasinya | IMP-02 | AC-02, AC-08 |
 | IMP-04 | Timing dari `voice.json`, audio di komposisi, pengecekan suara basi, dan `--json` di `check` dan `render` | IMP-01, IMP-03 | AC-03, AC-04, AC-06, AC-08 |
 | IMP-05 | Command `studio` | IMP-04 | AC-05 |
-| IMP-06 | Backup, migrasi, dan render ulang load balancer dengan ejaan terbaru | IMP-04, IMP-05 | AC-03, AC-04 |
+| IMP-06 | Video baru `cache` sekitar 30 detik lewat alur baru: script, suara, konsep visual, coding, Studio, render | IMP-04, IMP-05 | AC-03, AC-04 |
 | GATE-01 | **User review** suara, sinkron, dan Studio | IMP-06 | AC-05, AC-07 |
 | IMP-07 | `voice.md`, `init.md`, `SKILL.md`, `script-writer.md`, `visual-concept.md`, `coding.md`, dan "Suara narator" di `SOUL.md` | GATE-01 | Panduan sesuai cara kerja yang sudah terbukti |
 
@@ -194,3 +194,4 @@ Kalau IMP-01 menunjukkan desain audio atau Studio harus berubah, plan direvisi d
 | --- | --- | --- | --- |
 | 0.1 | Draft awal | — | — |
 | 0.2 | Persiapan kalau nanti jadi app studio | Tambah 3.6 dan AC-08 | User, 2026-12-25: "oke gas kerjain itu dlu deh", dikerjakan subagent Sonnet |
+| 0.3 | User memilih video baru daripada migrasi | IMP-06 jadi video `cache` sekitar 30 detik; load balancer tidak disentuh | User, 2026-12-25: "better jangan di migrasi sih, kita buat vidio simple aja 30 detik", lalu "iya gitu boleh" |

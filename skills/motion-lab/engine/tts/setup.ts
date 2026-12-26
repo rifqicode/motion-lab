@@ -3,8 +3,8 @@ import {accessSync, constants, existsSync, mkdirSync, readdirSync, readFileSync,
 import {homedir} from 'node:os';
 import {delimiter, dirname, join, resolve} from 'node:path';
 
-export const INSTALL_SIZE = '650 MB';
-export const LICENSE_URL = 'https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE';
+const INSTALL_SIZE = '650 MB';
+const LICENSE_URL = 'https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE';
 // The installed size plus room for the download cache and temporary files.
 const NEEDED_BYTES = 1.2e9;
 /** Written before anything else in a new installation, so only our own folders are ever resumed or changed. */
@@ -16,7 +16,7 @@ export const MODEL_FILES = [
   'onnx/tts.json', 'onnx/unicode_indexer.json', 'voice_styles/M1.json',
 ];
 
-export type SetupOptions = {
+type SetupOptions = {
   folder: string;
   home?: string;
   env?: NodeJS.ProcessEnv;
@@ -24,7 +24,7 @@ export type SetupOptions = {
   /** Receives progress and the output of uv and Python. */
   log?: (text: string) => void;
 };
-export type SetupResult = {action: 'installed' | 'registered'; folder: string; config: string; size: string; license: string};
+type SetupResult = {action: 'installed' | 'registered'; folder: string; config: string; size: string; license: string};
 
 export const readConfig = (file: string): Record<string, unknown> => {
   if (!existsSync(file)) return {};

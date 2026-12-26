@@ -1,4 +1,3 @@
-import {DoodleKid} from './DoodleKid.tsx';
 import {patrickHand} from './fonts.ts';
 import type {Theme} from './types.ts';
 
@@ -10,14 +9,12 @@ export const doodle: Theme = {
   colors: {paper: C.paper, surface: '#FFFFFF', ink: C.ink, muted: C.gray, highlight: C.mint, good: C.green, bad: C.red, warn: C.orange, info: C.blue},
   tints: {client: '#CFE2FC', service: '#DDD8FA', cache: '#FFE9A8', database: '#C9F0D6', lock: '#FFDDBB', queue: '#FAD3E2'},
   strokeWidth: 6,
-  Character: DoodleKid,
 
   Background: () => (
     <>
       <rect width={1080} height={1920} fill={C.paper} />
       <path d="M0 0H330C300 90 190 70 150 150C110 220 40 200 0 230Z" fill={C.mint} opacity={0.45} />
       <path d="M1080 1500C1000 1530 1010 1640 930 1690C850 1740 860 1850 800 1920H1080Z" fill={C.mint} opacity={0.45} />
-      <path d="M960 130v44M938 152h44M70 860v32M54 876h32" stroke={C.ink} strokeWidth={6} strokeLinecap="round" />
     </>
   ),
 

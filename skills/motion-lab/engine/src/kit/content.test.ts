@@ -95,12 +95,12 @@ const scriptMd = (second: string) =>
     .map(([narration], i) => `### Scene ${i + 1}\n\n| # | Narasi | Yang terjadi |\n| --- | --- | --- |\n| 1 | ${narration} | x |\n`)
     .join('\n')}`;
 const TTS = '01-1 | Halo semuanya\n02-1 | Sampai jumpa\n';
-const NARRATED = `import {Caption, defineVideo, type SceneProps} from 'motion-lab';
+const NARRATED = `import {defineVideo, useSeconds, type SceneProps} from 'motion-lab';
 import dot from './dot.svg';
-const A = ({texts}: SceneProps) => { console.log('noise from the video'); return <><img src={dot} style={{position: 'absolute', left: 200, top: 900, width: 40}} /><Caption texts={texts} box={{x: 150, y: 600, w: 780, h: 200}} /></>; };
+const Dot = ({from}: {from: number}) => { console.log('noise from the video'); return <img src={dot} style={{position: 'absolute', left: 200, top: 900, width: 40, opacity: useSeconds() >= from ? 1 : 0.5}} />; };
 export default defineVideo({theme: 'doodle', scenes: [
-  {id: 'open', Component: A, texts: ['Halo', 'semuanya']},
-  {id: 'end', Component: A, texts: ['Sampai jumpa']},
+  {id: 'open', Component: ({at}: SceneProps) => <Dot from={at('semuanya')} />},
+  {id: 'end', Component: ({at}: SceneProps) => <Dot from={at('jumpa')} />},
 ]});`;
 
 /** A voice made of one tone per sentence; every scene lasts sceneSec. */
@@ -190,7 +190,7 @@ describe('video folder with a voice', {concurrency: 2}, () => {
     writeFileSync(join(dir, 'Video.tsx'), NARRATED.replace("'semuanya'", "'semua'"));
     const bad = await run('check', dir, '--json');
     assert.equal(bad.status, 1, bad.output);
-    assert.match(JSON.parse(bad.stdout).error, /scene "open", sentence 01-1/);
+    assert.match(JSON.parse(bad.stdout).problems[0].message, /at\("semua"\) in scene "open"/);
   });
 
   test('check --json lists errors of a video that runs', async () => {
@@ -212,8 +212,8 @@ describe('video folder with a voice', {concurrency: 2}, () => {
   });
 });
 
-const GOOD = `import {Camera, Canvas, Caption, Card, defineVideo, Label, Presenter, progress, Text, useSeconds, type SceneProps} from 'motion-lab';
-const Open = ({texts}: SceneProps) => <><Canvas><Presenter texts={texts} y={1250} /></Canvas><Caption texts={texts} box={{x: 150, y: 400, w: 780, h: 200}} /></>;
+const GOOD = `import {Camera, Canvas, Card, defineVideo, Label, progress, Text, useSeconds, type SceneProps} from 'motion-lab';
+const Open = ({sentences, at}: SceneProps) => <Text text={sentences[0].text} box={{x: 150, y: 400, w: 780, h: 200}} reveal={progress(useSeconds(), at('semuanya'), 0.4)} />;
 const Pan = () => {
   const now = useSeconds();
   // The first label leaves the screen and the second one enters it.
@@ -223,12 +223,12 @@ const Pan = () => {
 };
 const Split = () => <Text text="setTimeout(() => fetch('/api'))" box={{x: 150, y: 500, w: 780, h: 200}} />;
 export default defineVideo({theme: 'doodle', scenes: [
-  {id: 'open', durationSec: 2.5, texts: [{atSec: 0.2, text: 'Halo semuanya'}], Component: Open},
+  {id: 'open', durationSec: 2.5, sentences: [{atSec: 0.2, text: 'Halo semuanya'}], Component: Open},
   {id: 'pan', durationSec: 2, Component: Pan},
   {id: 'split', durationSec: 1, Component: Split},
 ]});`;
 
-const BAD = `import {Canvas, Card, defineVideo, Label, Presenter, Text} from 'motion-lab';
+const BAD = `import {Canvas, Card, defineVideo, Label, Text} from 'motion-lab';
 const at = (left: number, top: number) => ({position: 'absolute', left, top, fontSize: 60, whiteSpace: 'nowrap'} as const);
 const Fine = () => <div style={at(200, 600)}>Aman</div>;
 export default defineVideo({theme: 'doodle', scenes: [
@@ -236,18 +236,16 @@ export default defineVideo({theme: 'doodle', scenes: [
   {id: 'clip', durationSec: 1, Component: () => <div style={{...at(200, 600), width: 100, overflow: 'hidden'}}>Teks kepotong</div>},
   {id: 'edge', durationSec: 1, Component: () => <div style={at(900, 600)}>Lewat pinggir layar</div>},
   {id: 'outside', durationSec: 1, Component: () => <div style={at(1300, 600)}>Di luar layar</div>},
-  {id: 'missing', durationSec: 2, texts: [{atSec: 0, text: 'Lupa ditampilin'}], Component: Fine},
   {id: 'font', durationSec: 1, Component: () => <div style={{...at(200, 600), fontFamily: 'monospace'}}>Font lain</div>},
   {id: 'long', durationSec: 1, Component: () => <Text text="Kalimat ini jelas nggak muat di kotak sekecil itu" box={{x: 200, y: 600, w: 120, h: 60}} />},
   {id: 'safe', durationSec: 1, Component: () => <div style={at(200, 1700)}>Ketutup tombol</div>},
   {id: 'overlap', durationSec: 1, Component: () => <><div style={at(200, 600)}>Satu dua tiga</div><div style={at(260, 610)}>Empat lima</div></>},
   {id: 'card', durationSec: 1, Component: () => <Canvas><Card box={{x: 300, y: 600, w: 120, h: 90}}><Label text="Kepanjangan" x={60} y={45} /></Card></Canvas>},
-  {id: 'reading', durationSec: 1, texts: [{atSec: 0, text: 'Aman'}], Component: Fine},
-  {id: 'kid', durationSec: 1, Component: () => <Canvas><Presenter /></Canvas>},
   {id: 'css', durationSec: 1, Component: () => <div style={{...at(200, 600), animation: 'geser 1s infinite'}}><style>{'@keyframes geser { to { margin-left: 50px } }'}</style>Gerak</div>},
   {id: 'image', durationSec: 1, Component: () => <img src="/ghost.png" />},
   {id: 'crash', durationSec: 1, Component: () => { throw new Error('boom'); }},
   {id: 'random', durationSec: 1, Component: () => <div style={at(200 + Math.random(), 600)}>Acak</div>},
+  {id: 'phrase', durationSec: 1, Component: ({at}) => <div style={at('nggak ada') ? undefined : {}} />},
   {id: 'end', durationSec: 1, Component: Fine},
 ]});`;
 
@@ -255,16 +253,14 @@ const BAD_REPORT = [
   /error \[clip 0s-1s, .*cut off by its container/,
   /error \[edge .*cut off by the edge of the screen/,
   /error \[outside .*outside the screen for the whole scene/,
-  /error \[missing .*never on screen/,
-  /error \[font .*uses the font monospace/,
+  /warning \[font .*uses the font monospace/,
   /error \[long .*does not fit its box/,
   /warning \[safe .*outside the safe area/,
   /warning \[overlap .*overlaps/,
   /warning \[card .*sticks out of its card/,
-  /warning \[reading .*needs 1\.5s to read/,
-  /warning \[kid .*presenter/,
   /error \[css .*CSS animation/,
   /error \[image .*ghost\.png/,
-  /error \[crash 0s, video 15s\]: crashes: boom/,
+  /error \[crash 0s, video 11s\]: crashes: boom/,
+  /error \[phrase .*at\("nggak ada"\) in scene "phrase"/,
   /error \[Video\.tsx:\d+\]: uses Math\.random/,
 ];

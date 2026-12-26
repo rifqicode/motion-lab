@@ -21,8 +21,8 @@ const Content = ({theme, check}: ContentProps) => {
     <ThemeContext value={THEMES[theme]}>
       <AbsoluteFill style={{fontFamily}}>
         <svg viewBox="0 0 1080 1920" width="100%" height="100%"><Background /></svg>
-        {video.scenes.map(({id, durationSec, texts = [], Component}, i) => {
-          const scene = <Component texts={texts} durationSec={durationSec} />;
+        {video.scenes.map(({id, durationSec, sentences, at, Component}, i) => {
+          const scene = <Component durationSec={durationSec} sentences={sentences} at={at} />;
           return <Sequence key={id} name={id} {...ranges[i]}>{check ? <CrashCatcher frame={frame}>{scene}</CrashCatcher> : scene}</Sequence>;
         })}
       </AbsoluteFill>
@@ -37,7 +37,7 @@ const Content = ({theme, check}: ContentProps) => {
 const props: ContentProps = {
   theme: video.theme,
   font: THEMES[video.theme].fontFamily,
-  scenes: video.scenes.map(({id, durationSec, texts}) => ({id, durationSec, texts})),
+  scenes: video.scenes.map(({id, durationSec, sentences}) => ({id, durationSec, sentences})),
   check: false,
 };
 registerRoot(() => (

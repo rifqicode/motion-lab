@@ -1,5 +1,5 @@
 import {sceneRanges} from './timing.ts';
-import {readingWarnings, type SceneDef} from './defineVideo.ts';
+import type {SceneDef} from './defineVideo.ts';
 
 /** left, top, right, bottom on the 1080 x 1920 grid. */
 export type Rect = [number, number, number, number];
@@ -15,9 +15,9 @@ export type SeenText = {
   outsideCard: boolean;
 };
 /** What the probe saw in one frame. */
-export type Sample = {frame: number; texts: SeenText[]; shown: string; brokenImages: string[]; animations: number; presenter: boolean};
+export type Sample = {frame: number; texts: SeenText[]; brokenImages: string[]; animations: number};
 export type Crash = {frame: number; crash: string};
-export type Outline = Pick<SceneDef, 'id' | 'durationSec' | 'texts'>[];
+export type Outline = Pick<SceneDef, 'id' | 'durationSec' | 'sentences'>[];
 export type Problem = {level: 'error' | 'warning'; where?: string; message: string};
 
 export const PROBE_PREFIX = 'MOTION-LAB-CHECK ';
@@ -29,14 +29,14 @@ const EVERY_SEC = 0.5;
 const STEADY_SEC = 0.4;
 const TOLERANCE = 3;
 
-/** Every half second, plus the middle and end of the time each text has. */
+/** Every half second, plus the middle and end of the time each sentence has. */
 export const sampleFrames = (scenes: Outline, fps: number) => {
   const ranges = sceneRanges(scenes, fps);
-  return scenes.flatMap(({durationSec, texts = []}, i) => {
+  return scenes.flatMap(({durationSec, sentences = []}, i) => {
     const {from, durationInFrames} = ranges[i];
     const secs = [durationSec];
     for (let sec = 0; sec < durationSec; sec += EVERY_SEC) secs.push(sec);
-    const starts = texts.map(({atSec}) => atSec).sort((a, b) => a - b);
+    const starts = sentences.map(({atSec}) => atSec);
     starts.forEach((start, n) => {
       const end = starts[n + 1] ?? durationSec;
       secs.push((start + end) / 2, end - 1 / fps);
@@ -52,23 +52,22 @@ export const isInside = (line: Rect, area: Rect) => {
   const [l, t, r, b] = letters(line);
   return l >= area[0] - TOLERANCE && t >= area[1] - TOLERANCE && r <= area[2] + TOLERANCE && b <= area[3] + TOLERANCE;
 };
-export const touches = (a: Rect, b: Rect) => {
+const touches = (a: Rect, b: Rect) => {
   const [p, q] = [letters(a), letters(b)];
   return Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > TOLERANCE && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > TOLERANCE;
 };
 const isOnScreen = ({lines}: SeenText) => lines.some(([l, t, r, b]) => r > SCREEN[0] && l < SCREEN[2] && b > SCREEN[1] && t < SCREEN[3]);
-const compact = (text: string) => text.replace(/\s+/g, '');
 
 type Finding = {level: Problem['level']; message: string; steady?: boolean};
 
-const findingsOf = (sample: Sample, font: string, middleScene: boolean) => {
+const findingsOf = (sample: Sample, font: string) => {
   const found: Finding[] = [];
   const error = (message: string, steady = false) => found.push({level: 'error', message, steady});
   const warning = (message: string, steady = false) => found.push({level: 'warning', message, steady});
   const texts = sample.texts.filter(isOnScreen);
   texts.forEach((seen, i) => {
     const name = `"${seen.text}"`;
-    if (seen.font !== font) error(`${name} uses the font ${seen.font}, the theme uses ${font}`);
+    if (seen.font !== font) warning(`${name} uses the font ${seen.font}, the theme uses ${font}`);
     if (seen.tooLong) error(`${name} does not fit its box`, true);
     if (seen.clipped) error(`${name} is cut off by its container`, true);
     if (seen.lines.some((line) => !isInside(line, SCREEN))) error(`${name} is cut off by the edge of the screen`, true);
@@ -81,7 +80,6 @@ const findingsOf = (sample: Sample, font: string, middleScene: boolean) => {
   });
   sample.brokenImages.forEach((src) => error(`image cannot be loaded: ${src}`));
   if (sample.animations) error('uses a CSS animation or transition, which renders unpredictably; use the frame instead');
-  if (sample.presenter && middleScene) warning('the presenter is only meant for the first and last scene');
   return found;
 };
 
@@ -103,7 +101,7 @@ export const findProblems = ({scenes, fps, font, samples, crashes}: {scenes: Out
 
     const runs = new Map<string, (Finding & {start: number; end: number})[]>();
     own.forEach((sample, n) => {
-      const findings = new Map(findingsOf(sample, font, i > 0 && i < scenes.length - 1).map((f) => [f.message, f]));
+      const findings = new Map(findingsOf(sample, font).map((f) => [f.message, f]));
       findings.forEach((finding, key) => {
         const list = runs.get(key) ?? [];
         const last = list.at(-1);
@@ -118,16 +116,11 @@ export const findProblems = ({scenes, fps, font, samples, crashes}: {scenes: Out
       return real.length ? [{level: real[0].level, where: place(time(real[0].start), time(real.at(-1)!.end)), message: real[0].message}] : [];
     });
 
-    const missing = (scene.texts ?? [])
-      .filter(({text}) => !own.some(({shown}) => shown.includes(compact(text))))
-      .map(({atSec, text}): Problem => ({level: 'error', where: place(atSec), message: `"${text}" is in texts but never on screen`}));
     const onScreen = new Set(own.flatMap(({texts}) => texts.filter(isOnScreen).map(({text}) => text)));
-    const declared = new Set((scene.texts ?? []).map(({text}) => text));
     const outside = [...new Set(own.flatMap(({texts}) => texts.map(({text}) => text)))]
-      .filter((text) => !onScreen.has(text) && !declared.has(text))
+      .filter((text) => !onScreen.has(text))
       .map((text): Problem => ({level: 'error', where: place(0), message: `"${text}" is outside the screen for the whole scene`}));
-    const reading = readingWarnings([scene]).map(({atSec, message}): Problem => ({level: 'warning', where: place(atSec), message}));
-    return [...seen, ...missing, ...outside, ...reading];
+    return [...seen, ...outside];
   });
   return [...problems.filter(({level}) => level === 'error'), ...problems.filter(({level}) => level === 'warning')];
 };

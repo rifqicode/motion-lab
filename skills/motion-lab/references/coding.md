@@ -10,29 +10,30 @@ First read `engine/src/kit/index.ts`, then `stage.tsx`, `objects.tsx`, and `moti
 ## Skeleton
 
 ```tsx
-import {Canvas, Caption, defineVideo, Presenter, progress, Text, useSeconds, type SceneProps} from 'motion-lab';
+import {Canvas, defineVideo, mix, progress, useSeconds, useTheme, type SceneProps} from 'motion-lab';
 
-const Hook = ({texts}: SceneProps) => {
+const Hook = ({at}: SceneProps) => {
   const now = useSeconds();
-  const question = texts[1].atSec;
+  const {colors} = useTheme();
+  const slow = progress(now, at('bisa lambat'), 0.6);
   return (
-    <>
-      <Canvas><Presenter texts={texts} x={380} y={1050} scale={0.8} /></Canvas>
-      <Text text="Query lambat?" box={{x: 150, y: 270, w: 780, h: 230}} size={112} reveal={progress(now, question, 0.6)} />
-      <Caption texts={texts} box={{x: 150, y: 520, w: 780, h: 160}} />
-    </>
+    <Canvas>
+      <circle cx={540} cy={850} r={mix(80, 240, slow)} fill={colors.warn} />
+    </Canvas>
   );
 };
 
 export default defineVideo({theme: 'doodle', scenes: [
-  {id: 'hook', Component: Hook, texts: ['Pernah kepikiran nggak,', 'kenapa query bisa lambat?']},
+  {id: 'hook', Component: Hook},
 ]});
 ```
 
 - The screen is 1080 x 1920. Keep important text within x 150-930 and y 260-1440, clear of the Shorts, Reels, and TikTok UI.
-- `texts` holds the subtitles: the narration with the same words in the same order. Split a long sentence at a natural pause into parts of about 3 to 8 words. A part never spans two sentences. All of them must appear on screen.
-- With a `voice.json`, write `texts` as plain strings and leave out `durationSec`. The engine fills in both, and rejects times written by hand. The video needs exactly the scenes of the script, in the same order.
-- A component receives `texts` with `atSec`. Start animations from `texts[i].atSec`, not from fixed seconds, so they still fit after the voice changes.
+- With a `voice.json`, a scene is only `{id, Component}`. The engine provides its duration and sentences. The video needs exactly the scenes of the script, in the same order.
+- A component receives `durationSec`, `sentences` (`{atSec, text}`, from `voice.json` also `endSec`), and `at`.
+- `at('phrase')` returns the second at which that phrase of the narration is spoken. The phrase must occur exactly once in the scene and stay inside one sentence; otherwise `check` reports an error. Only whole words match and a hyphen separates words, so `at('tiba')` finds two occurrences in "tiba-tiba" and fails; use the full `tiba-tiba`. Within a sentence the time is an estimate, so check it in `studio`.
+- Start animations from `at()` or `sentences[i].atSec`, not from fixed seconds, so they still fit after the voice changes.
+- What text appears on screen, if any, follows the visual concept.
 - `theme` matches the style in `SOUL.md`. The engine adds the background and font, so do not recreate them.
 - Take colors from `useTheme().colors` and `tints`. Extra colors are fine if they suit the theme.
 - All times are in seconds from the start of the scene.
@@ -42,10 +43,10 @@ export default defineVideo({theme: 'doodle', scenes: [
 Only for an own recording or estimated timing. Write the times yourself, from "Timing" in `script.md`:
 
 ```tsx
-{id: 'hook', durationSec: 4, Component: Hook, texts: [{atSec: 0.3, text: 'Pernah kepikiran nggak,'}, {atSec: 1.8, text: 'kenapa query bisa lambat?'}]},
+{id: 'hook', durationSec: 4, Component: Hook, sentences: [{atSec: 0.3, text: 'Pernah kepikiran nggak, kenapa query bisa lambat?'}]},
 ```
 
-`atSec` is the start of the sentence minus the start of its scene. For later parts of a split sentence, use a pause found in the recording, or estimate from the number of characters.
+`atSec` is the start of the sentence minus the start of its scene. `sentences` is only needed when the component uses it or `at()`.
 
 ## What is in the kit
 
@@ -53,9 +54,8 @@ Only for an own recording or estimated timing. Write the times yourself, from "T
 | --- | --- |
 | Time and motion | `useSeconds`, `progress`, `mix`, `ease`, `along`, `drawn` |
 | Screen | `Canvas` for SVG, with `Camera` inside it to pan and zoom |
-| Text | `Text` shrinks to fit, `Caption` shows `texts`, `Label` is text inside SVG |
+| Text | `Text` shrinks to fit, `Label` is text inside SVG |
 | Optional objects | `Icon`, `Packet`, `Arrow`, `Card`, `Code`, `Table` |
-| Character | `Presenter`, inside a `Canvas` |
 
 The kit is only a set of helpers. Draw the main objects of the visual concept yourself, with SVG in the video folder. When `Video.tsx` gets long, move reused objects to another file in that folder.
 
@@ -65,7 +65,6 @@ The kit is only a set of helpers. Draw the main objects of the visual concept yo
 - Start each scene with something already on screen, so scene changes do not look empty.
 - Show each event when the narrator mentions it. Leave about 1 second between a cause and its effect where the narration allows it.
 - The voice sets the length of a scene. Never move a sentence away from its time in the voice.
-- `check` warns when a subtitle is shown for less than (number of characters / 16) seconds, or less than 1.5 seconds. With a `voice.json`, it only warns below 0.7 seconds. Join short parts to fix it; if the narrator simply talks fast, leave the warning and report it.
 
 ## Check
 
@@ -73,9 +72,9 @@ Run `check` from `SKILL.md`. It reports the scene, the second, and the problem.
 
 - **Errors** must be fixed. If it still fails after 3 attempts, stop and show the errors to the user.
 - **Warnings** are fixed where possible. Tell the user which ones remain and why.
-- Do not change script text to make it fit. Change its box or size, or split it into more parts. If that is not enough, go back to the user.
+- Do not change the narration to fix a layout problem. Change the box, size, or composition. If that is not enough, go back to the user.
 - Text that is only part of the picture, such as labels on a dimmed branch, may get `data-decorative`. Do not use it to hide problems.
 
-`check` cannot see objects that collide with text or other objects. Work out their positions from the coordinates, especially while the camera moves, while objects grow, and near the caption.
+`check` cannot see objects that collide with text or other objects. Work out their positions from the coordinates, especially while the camera moves, and while objects grow.
 
 Once `check` passes, offer `studio` so the user can judge the motion and sync before rendering.

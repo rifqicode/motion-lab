@@ -1,6 +1,6 @@
 /** Sample-level work on mono audio: WAV files, quality checks, timing, and a peak limiter. */
-export type Span = {from: number; to: number};
-export type Analysis = {
+type Span = {from: number; to: number};
+type Analysis = {
   rate: number;
   length: number;
   peak: number;
@@ -21,7 +21,7 @@ const KEEP_SEC = 0.06;
 const PAUSE_SEC = 0.15;
 const MIN_PEAK = 0.01;
 // Good sentences had at most 0.38s of inner silence.
-export const MAX_SILENCE_SEC = 1;
+const MAX_SILENCE_SEC = 1;
 // Good sentences ran at 14.5 to 21.3 characters per second.
 const MAX_CHARS_PER_SEC = 30;
 const MIN_CHARS_PER_SEC = 8;

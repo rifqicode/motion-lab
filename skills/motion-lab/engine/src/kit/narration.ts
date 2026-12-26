@@ -1,9 +1,10 @@
 import type {VoiceData, VoiceScene, VoiceSentence} from '../../tts/script.ts';
-import type {SceneDef, TextCue, Video} from './defineVideo.ts';
+import type {SceneProps, Sentence, Video} from './defineVideo.ts';
 
-export type TimedVideo = Omit<Video, 'scenes'> & {scenes: SceneDef[]};
+type TimedScene = SceneProps & Pick<Video['scenes'][number], 'id' | 'Component'>;
+type Pause = VoiceSentence['pauses'][number];
 
-// How far a split may move from its estimate to the end of a pause.
+// How far a phrase may move from its estimate to the end of a pause.
 const SNAP_SEC = 0.6;
 
 const round = (sec: number) => Math.round(sec * 1000) / 1000;
@@ -26,100 +27,64 @@ const isSound = ({scenes}: VoiceData) => {
   });
 };
 
-/** A subtitle and the position in its sentence where it starts. */
-type Part = {text: string; at: number};
+const WORD = '[\\p{L}\\p{M}\\p{N}]';
 
-/** Divides the subtitles of a scene over its sentences; together they must be the narration, word for word. */
-const match = (id: string, texts: string[], sentences: VoiceSentence[]) => {
-  const narration = sentences.map(({text}) => normalize(text));
-  const parts: Part[][] = sentences.map(() => []);
-  let k = 0;
-  let at = 0;
-  const fail = (problem: string) => {
-    throw new Error(`Subtitles do not match voice.json, scene "${id}", sentence ${sentences[Math.min(k, sentences.length - 1)].id}: ${problem}`);
+/** When a phrase is spoken: estimated from its position in its sentence, then moved to the end of a nearby pause. */
+const phraseTimes = (id: string, durationSec: number, sentences: Sentence[], pauses: Pause[][]) => (phrase: string) => {
+  const fail = (problem: string): never => {
+    throw new Error(`at("${phrase}") in scene "${id}": ${problem}`);
   };
-  texts.forEach((text, i) => {
-    const words = normalize(text);
-    if (!words) fail(`texts[${i}] is empty`);
-    if (k === sentences.length) fail(`subtitle "${words}" comes after the narration of the scene`);
-    const rest = narration[k].slice(at);
-    if (rest !== words && !rest.startsWith(`${words} `)) {
-      if (!words.startsWith(`${rest} `)) fail(`subtitle "${words}" does not match the narration, which continues "${rest}"`);
-      const over = words.slice(rest.length + 1);
-      const next = narration[k + 1];
-      if (next && (`${next} `.startsWith(`${over} `) || over.startsWith(`${next} `))) {
-        fail(`subtitle "${words}" spans two sentences, ${sentences[k].id} and ${sentences[k + 1].id}`);
-      }
-      fail(`subtitle "${words}" has words that are not in the narration`);
-    }
-    parts[k].push({text, at});
-    if (rest === words) {
-      k++;
-      at = 0;
-    } else at += words.length + 1;
-  });
-  if (k < sentences.length) fail(`the subtitles stop before "${narration[k].slice(at)}"`);
-  return parts;
+  const wanted = normalize(phrase);
+  if (!wanted) fail('the phrase is empty');
+  const narration = sentences.map(({text}) => normalize(text));
+  // A lookahead, so occurrences that overlap are all counted.
+  const pattern = new RegExp(`(?<!${WORD})(?=${wanted.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!${WORD}))`, 'giu');
+  const found = [...narration.join(' ').matchAll(pattern)];
+  if (!found.length) fail('is not in the narration of this scene');
+  if (found.length > 1) fail(`occurs ${found.length} times in this scene; use a longer phrase`);
+
+  let position = found[0].index;
+  let n = 0;
+  while (position >= narration[n].length) position -= narration[n++].length + 1;
+  if (position + wanted.length > narration[n].length) fail('spans two sentences');
+
+  const {atSec, endSec = sentences[n + 1]?.atSec ?? durationSec} = sentences[n];
+  const estimate = atSec + ((endSec - atSec) * position) / narration[n].length;
+  const near = (position ? (pauses[n] ?? []) : [])
+    .filter(({start, end}) => start > atSec && end < endSec - 0.001 && Math.abs(end - estimate) <= SNAP_SEC)
+    .sort((a, b) => Math.abs(a.end - estimate) - Math.abs(b.end - estimate));
+  return round(near[0]?.end ?? estimate);
 };
 
-/** Cues of one sentence, in the seconds of voice.wav. */
-const cuesOf = ({text, start, end, pauses}: VoiceSentence, parts: Part[]): TextCue[] => {
-  const {length} = normalize(text);
-  const estimates = parts.map(({at}) => start + ((end - start) * at) / length);
-  const times = [...estimates];
-  const snapped: (number | undefined)[] = [];
-  const used = new Set<number>();
-  // Closest first, so each pause goes to the split that most likely made it.
-  estimates
-    .flatMap((estimate, i) => (i ? pauses.map((pause, p) => ({i, p, pause, distance: Math.abs(pause.end - estimate)})) : []))
-    .filter(({distance}) => distance <= SNAP_SEC)
-    .sort((a, b) => a.distance - b.distance)
-    .forEach(({i, p, pause}) => {
-      // The previous cue must still be speaking before this pause, and the next one must start after it, also once rounded.
-      if (snapped[i] !== undefined || used.has(p) || !(pause.start > times[i - 1] && pause.end < (times[i + 1] ?? end) - 0.001)) return;
-      times[i] = pause.end;
-      snapped[i] = pause.start;
-      used.add(p);
-    });
-  // Speech goes on until the next split that has a pause, or to the end of the sentence.
-  let speechEnd = end;
-  return parts.map((_, i) => i).reverse().map((i) => {
-    const cue = {atSec: times[i], endSec: speechEnd, text: parts[i].text};
-    speechEnd = snapped[i] ?? speechEnd;
-    return cue;
-  }).reverse();
-};
+const timedScene = ({id, Component}: Video['scenes'][number], durationSec: number, sentences: Sentence[], pauses: Pause[][] = []): TimedScene =>
+  ({id, Component, durationSec, sentences, at: phraseTimes(id, durationSec, sentences, pauses)});
 
-const timedScene = ({id, Component}: Video['scenes'][number], texts: string[], {start, end, sentences}: VoiceScene): SceneDef => ({
-  id,
-  Component,
-  durationSec: round(end - start),
-  texts: match(id, texts, sentences)
-    .flatMap((parts, i) => cuesOf(sentences[i], parts))
-    .map(({atSec, endSec, text}) => ({atSec: round(atSec - start), endSec: round(endSec! - start), text})),
-});
+const voicedScene = (scene: Video['scenes'][number], {start, end, sentences}: VoiceScene) =>
+  timedScene(
+    scene,
+    round(end - start),
+    sentences.map((s) => ({atSec: round(s.start - start), endSec: round(s.end - start), text: s.text})),
+    sentences.map((s) => s.pauses.map((p) => ({start: p.start - start, end: p.end - start}))),
+  );
 
 const invalid = (problems: string[]) => {
   if (problems.length) throw new Error(`Invalid video:\n${problems.map((p) => `- ${p}`).join('\n')}`);
 };
 
 /** The video with all its times: from voice.json if there is one (data is '' if not), else as written. */
-export const timedVideo = (video: Video, data: VoiceData | ''): TimedVideo => {
-  const scenes = video.scenes.map((scene, i) => ({scene, at: `scenes[${i}]`, texts: (scene.texts ?? []) as (string | TextCue)[]}));
+export const timedVideo = (video: Video, data: VoiceData | ''): Omit<Video, 'scenes'> & {scenes: TimedScene[]} => {
+  const scenes = video.scenes.map((scene, i) => ({scene, at: `scenes[${i}]`}));
   if (data === '') {
-    invalid(scenes.flatMap(({scene, at, texts}) => [
-      ...(scene.durationSec === undefined ? [`${at}.durationSec: is missing`] : []),
-      ...(texts.some((cue) => typeof cue === 'string') ? [`${at}.texts: plain strings need voice.json; write {atSec, text}`] : []),
-    ]));
-    return video as TimedVideo;
+    invalid(scenes.flatMap(({scene, at}) => (scene.durationSec === undefined ? [`${at}.durationSec: is missing`] : [])));
+    return {...video, scenes: video.scenes.map((scene) => timedScene(scene, scene.durationSec!, scene.sentences ?? []))};
   }
-  invalid(scenes.flatMap(({scene, at, texts}) => [
+  invalid(scenes.flatMap(({scene, at}) => [
     ...(scene.durationSec !== undefined ? [`${at}.durationSec: remove it, voice.json provides it`] : []),
-    ...(texts.some((cue) => typeof cue !== 'string') ? [`${at}.texts: write only the text, voice.json provides the times`] : []),
+    ...(scene.sentences !== undefined ? [`${at}.sentences: remove it, voice.json provides them`] : []),
   ]));
   if (!isSound(data)) throw new Error('voice.json is damaged: its scene or sentence times are missing or out of order. Run `npm run voice` again.');
   if (data.scenes.length !== scenes.length) {
     throw new Error(`Invalid video: ${scenes.length} scenes in Video.tsx, voice.json has ${data.scenes.length}`);
   }
-  return {...video, scenes: scenes.map(({scene, texts}, i) => timedScene(scene, texts as string[], data.scenes[i]))};
+  return {...video, scenes: video.scenes.map((scene, i) => voicedScene(scene, data.scenes[i]))};
 };

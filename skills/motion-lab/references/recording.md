@@ -131,7 +131,6 @@ Handle differences as follows:
 - Show the difference to the user when it is known.
 - Update `Narasi` to match what was actually spoken, after confirmation.
 - Keep the intended meaning unchanged.
-- Ensure subtitles match the actual recording.
 
 **Different meaning or technical claim**
 - Explain the difference.
@@ -200,7 +199,7 @@ All times are in seconds from the beginning of the audio file.
 - Sentence start and end times must follow the actual spoken audio.
 - Do not force sentence timings to match scene boundaries.
 - Preserve natural pauses where possible.
-- Sentence end times may be useful for subtitle timing and visual transitions.
+- Sentence end times may be useful for visual transitions.
 
 The `Awal tiap kalimat` and `Akhir tiap kalimat` values must follow the same sentence order as the narration in that scene.
 

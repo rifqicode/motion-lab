@@ -2,13 +2,9 @@ import type {FC} from 'react';
 
 export type Box = {x: number; y: number; w: number; h: number};
 export type IconKind = 'client' | 'service' | 'cache' | 'database' | 'lock' | 'queue';
-export type Pose = 'talk' | 'think' | 'thumbs-up';
 
 /** angle is the travel direction in degrees, 0 to the right and clockwise, like the one from along(). */
 export type PacketProps = {x: number; y: number; angle?: number; kind: 'send' | 'reply' | 'flood' | 'wait' | 'done'};
-/** x and y are the center of the head; the figure is cut off at floorY. talk goes from 0 (silent) to 1 (speaking); textAge is Infinity before the first text. */
-export type CharacterProps = {id: string; pose: Pose; x: number; y: number; scale: number; floorY: number; age: number; talk: number; textAge: number};
-
 /** What stays the same in every video of a channel. */
 export type Theme = {
   fontFamily: string;
@@ -20,8 +16,6 @@ export type Theme = {
   strokeWidth: number;
   Background: FC;
   Packet: FC<PacketProps>;
-  /** Themes without one show no presenter. */
-  Character?: FC<CharacterProps>;
 };
 
 export const clamp01 = (n: number) => Math.min(1, Math.max(0, n));

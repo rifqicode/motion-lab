@@ -21,7 +21,7 @@ const TARGET_PEAK_DB = -1.5;
 // Only the starting point for equalizing; the joined audio is normalized afterwards.
 const SENTENCE_LEVEL = 0.1;
 
-export type VoiceOptions = {
+type VoiceOptions = {
   folder: string;
   /** Defaults to the voice the folder already has, then to M1. */
   voice?: string;
@@ -39,7 +39,7 @@ export type VoiceResult = {
   reused: string[];
   scenes: VoiceScene[];
 };
-export type SentenceFailure = {id: string; error: string};
+type SentenceFailure = {id: string; error: string};
 
 export class VoiceError extends Error {
   sentences: SentenceFailure[];

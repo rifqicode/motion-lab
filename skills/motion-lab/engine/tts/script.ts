@@ -101,7 +101,7 @@ const read = (folder: string, name: string) => {
 
 export const readSentences = (folder: string) => matchSentences(read(folder, 'script.md'), read(folder, 'tts.md'));
 
-export type VoiceStatus = {current: true; data: VoiceData} | {current: false; reason: string};
+type VoiceStatus = {current: true; data: VoiceData} | {current: false; reason: string};
 
 /** Whether voice.json still describes script.md, tts.md, and voice.wav in folder. */
 export const voiceStatus = (folder: string): VoiceStatus => {

@@ -45,14 +45,12 @@ const measure = async (root: HTMLElement): Promise<Omit<Sample, 'frame'>> => {
       return !fillsScreen && lines.some((line) => !isInside(line, area));
     });
 
-  const seen = new Set<Element>();
   const texts: SeenText[] = [];
   // Text in a data-decorative element is part of the picture, not something to read.
   root.querySelectorAll('*').forEach((el) => {
     if (!ownText(el).length || el.closest('style, title, desc, defs, [data-decorative]') || !isVisible(el)) return;
     const lines = linesOf(el).filter(([l, t, r, b]) => r - l > 1 && b - t > 1);
     if (!lines.length) return;
-    if (lines.some(([l, t, r, b]) => r > 0 && l < 1080 && b > 0 && t < 1920)) seen.add(el);
     const card = el.closest('[data-card]')?.firstElementChild;
     texts.push({
       text: ownText(el).map((n) => n.data).join('').trim().replace(/\s+/g, ' '),
@@ -64,13 +62,6 @@ const measure = async (root: HTMLElement): Promise<Omit<Sample, 'frame'>> => {
     });
   });
 
-  // Joined in reading order, so a text that is split over several elements is still found.
-  let shown = '';
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) {
-    if (walker.currentNode.parentElement && seen.has(walker.currentNode.parentElement)) shown += walker.currentNode.textContent;
-  }
-
   const sources = [
     ...[...root.querySelectorAll('img')].map((el) => el.src),
     ...[...root.querySelectorAll('image')].map((el) => new URL(el.href.baseVal, document.baseURI).href),
@@ -78,10 +69,8 @@ const measure = async (root: HTMLElement): Promise<Omit<Sample, 'frame'>> => {
   const loaded = await Promise.all(sources.map(canLoad));
   return {
     texts,
-    shown: shown.replace(/\s+/g, ''),
     brokenImages: [...new Set(sources.filter((_, i) => !loaded[i]))],
     animations: document.getAnimations().length,
-    presenter: Boolean(root.querySelector('[data-presenter]')),
   };
 };
 

@@ -10,7 +10,7 @@ Each section is worth 20%.
 
 | Section | What must be clear |
 | --- | --- |
-| Style visual | One theme name from `THEME_NAMES` in `engine/src/kit/defineVideo.ts`. Recommend `doodle`, the only one with a presenter |
+| Style visual | One theme name from `THEME_NAMES` in `engine/src/kit/defineVideo.ts` |
 | Audience utama | Who watches, what they already understand, and what they struggle with or want to learn |
 | Bahasa dan nada | Language, form of address, and how casual it is |
 | Pola pembuka dan penutup | Recurring patterns for the start and end of a video. The wording may adapt to each story |
@@ -21,10 +21,10 @@ These sections are optional. Offer them once when creating a new `SOUL.md`, and 
 | Section | Content |
 | --- | --- |
 | Posisi channel | What the channel is about, what value it gives viewers, and what makes its approach distinctive |
-| Arahan visual | Illustration and diagram style, and how the presenter is used in the first and last scene |
+| Arahan visual | Illustration and diagram style |
 | Suara narator | `TTS` with a voice name, or `rekam sendiri`. Without this section, videos use TTS with voice `M1` |
 
-The theme already sets the background, font, base colors, and the presenter's appearance. Do not ask about those.
+The theme already sets the background, font, and base colors. Do not ask about those.
 
 Do not ask about duration; the length of a video follows its content.
 

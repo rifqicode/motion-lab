@@ -2,7 +2,7 @@
 
 Turns a confirmed content brief into a complete, scene-by-scene narration script.
 
-The script is the source of truth for the video's spoken narrative. A narrator reads it aloud, subtitles display the same words, and visuals support the information being communicated.
+The script is the source of truth for the video's spoken narrative. A narrator reads it aloud, and visuals support the information being communicated.
 
 Act as an experienced storyteller, technical editor, and script editor.
 
@@ -169,18 +169,6 @@ A scene may contain multiple sentences if they belong to the same narrative situ
 
 Each scene must have a clear purpose.
 
-### Scene title
-
-Each scene needs a short on-screen heading.
-
-The title should:
-- Summarize the scene's central idea.
-- Be easy to understand.
-- Avoid unnecessary technical jargon.
-- Not repeat the narration verbatim unless necessary.
-
-The title is not read aloud.
-
 ### Narrative Event / Information
 
 The `Yang terjadi` column describes the event, fact, or relationship that viewers should understand from the sentence.
@@ -339,16 +327,12 @@ Use the following format:
 
 ### Scene 1 - Hook
 
-**Judul:** [Short on-screen heading]
-
 | # | Narasi | Yang terjadi |
 | --- | --- | --- |
 | 1 | [Spoken sentence] | [Event, fact, or relationship] |
 | 2 | [Spoken sentence] | [Event, fact, or relationship] |
 
 ### Scene 2 - Context
-
-**Judul:** [Short on-screen heading]
 
 | # | Narasi | Yang terjadi |
 | --- | --- | --- |
@@ -385,7 +369,6 @@ Do not include:
 - `Yang terjadi` descriptions.
 - Technical verification notes.
 - Production instructions.
-- Unspoken scene titles as narration.
 
 Use this format:
 
@@ -477,7 +460,7 @@ For every English word, including common ones such as "app" and "code":
 
 - Keep prefixes and suffixes: "code-nya" becomes "kod-nya", "di-setting" becomes "di-seting".
 - Spell a term the same way in the whole video.
-- Change only the spelling, never the words or their order. "Narasi", subtitles, titles, and `bacaan.md` keep the normal spelling.
+- Change only the spelling, never the words or their order. "Narasi" and `bacaan.md` keep the normal spelling.
 - In the dictionary, use the base term in lowercase without prefixes or suffixes, and leave out words that keep their normal spelling. Do not change an existing entry unless the user says it sounds wrong.
 - When the user says a term sounds wrong, fix it in both `tts.md` and the dictionary, so it stays right in later videos.
 
