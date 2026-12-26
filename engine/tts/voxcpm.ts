@@ -15,14 +15,13 @@ const SESSION_NAME = 'motion-lab-voxcpm2';
 const LEGACY_SESSION_NAME = /^motion-lab-[0-9a-f]{8}$/;
 const INSTALL_HINT = 'Install it with `uv tool install --python 3.12 google-colab-cli==0.8.1`, then run `colab sessions` once to log in.';
 
-export type ColabTimeouts = {new: number; install: number; exec: number; execPerSentence: number; file: number; stop: number};
+export type ColabTimeouts = {new: number; install: number; exec: number; execPerSentence: number; file: number};
 const TIMEOUTS: ColabTimeouts = {
   new: 5 * 60_000,
   install: 10 * 60_000,
   exec: 10 * 60_000,
   execPerSentence: 60_000,
   file: 2 * 60_000,
-  stop: 2 * 60_000,
 };
 
 export type ReferenceVoice = {wav: string; text: string; hash: string};
@@ -82,8 +81,8 @@ const colab = ({env, log}: Run, args: string[], timeoutMs: number, options: {det
 
 /** Finds our persistent T4 runtime. Never attach to an unrelated Colab session. */
 const reusableSession = (stdout: string) => {
-  const sessions = stdout.split(/[\\r\\n]+/).flatMap((line) => {
-    const match = line.match(/^\\[([^\\]]+)\\]\\s+\\S+\\s+\\|\\s+Hardware:\\s*([^|]+)\\s*\\|/);
+  const sessions = stdout.split(/[\r\n]+/).flatMap((line) => {
+    const match = line.match(/^\[([^\]]+)\]\s+\S+\s+\|\s+Hardware:\s*([^|]+)\s*\|/);
     return match ? [{name: match[1], hardware: match[2].trim().toUpperCase()}] : [];
   });
   const stable = sessions.find(({name}) => name === SESSION_NAME);
@@ -119,7 +118,7 @@ export const speakWithVoxcpm = async ({folder, temp, voice, items, accept, env, 
   let current: ChildProcess | undefined;
   const interrupt = () => {
     interrupted = true;
-    log('Interrupted; stopping the Colab session.\n');
+    log('Interrupted; leaving the Colab session running for reuse.\n');
     current?.kill('SIGKILL');
   };
   const checkInterrupted = () => {
@@ -142,7 +141,7 @@ export const speakWithVoxcpm = async ({folder, temp, voice, items, accept, env, 
   try {
     // List server-side assignments first and reuse our persistent T4 runtime when available.
     const listed = await step(['sessions'], limits.file);
-    if (listed.error) throw new Error(`${listed.error}\\nIf you are not logged in, run \`colab sessions\` yourself once.`);
+    if (listed.error) throw new Error(`${listed.error}\nIf you are not logged in, run \`colab sessions\` yourself once.`);
     const existing = reusableSession(listed.stdout);
     name = existing ?? SESSION_NAME;
     if (existing) {
