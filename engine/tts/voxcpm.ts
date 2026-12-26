@@ -145,11 +145,11 @@ export const speakWithVoxcpm = async ({folder, temp, voice, items, accept, env, 
     const existing = reusableSession(listed.stdout);
     name = existing ?? SESSION_NAME;
     if (existing) {
-      log(`Reusing active Colab T4 session ${name}; downloaded model files remain cached.\\n`);
+      log(`Reusing active Colab T4 session ${name}; downloaded model files remain cached.\n`);
     } else {
-      log(`Creating persistent Colab T4 session ${name}. It will remain available for future runs. Stop it manually with: colab stop -s ${name}\\n`);
+      log(`Creating persistent Colab T4 session ${name}. It will remain available for future runs. Stop it manually with: colab stop -s ${name}\n`);
       const allocation = await colab(run, ['new', '-s', name, '--gpu', 'T4'], limits.new, {detached: true});
-      if (allocation.error) throw new Error(`${allocation.error}\\nCheck \`colab sessions\` for a session left running.`);
+      if (allocation.error) throw new Error(`${allocation.error}\nCheck \`colab sessions\` for a session left running.`);
     }
     await must(['install', '-s', name, ...PACKAGES], limits.install);
     await must(['upload', '-s', name, voice.wav, '/content/ref.wav'], limits.file);
