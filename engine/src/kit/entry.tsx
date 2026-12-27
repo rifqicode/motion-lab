@@ -3,6 +3,9 @@ import voiceSrc from 'motion-lab-voice';
 import voiceData from 'motion-lab-voice-data';
 import {AbsoluteFill, Composition, Html5Audio, registerRoot, Sequence, useCurrentFrame} from 'remotion';
 import {loadFonts} from '../styles/fonts.ts';
+import {withIntroScene, withOutroScene, type SceneProps} from './defineVideo.ts';
+import {INTRO_FONTS, IntroCover} from './intro.tsx';
+import {OutroCover} from './outro.tsx';
 import {timedVideo} from './narration.ts';
 import {sceneRanges, totalFrames} from './timing.ts';
 import type {Outline} from './check.ts';
@@ -10,8 +13,15 @@ import {CrashCatcher, Probe} from './Probe.tsx';
 import {StyleContext} from './style.ts';
 import type {Style} from '../styles/types.ts';
 
-const video = timedVideo(source, voiceData);
-const {fonts, Background} = video.style;
+const {intro, outro} = source;
+const OutroScene = () => <OutroCover {...outro!} series={intro!.series} bugs={intro!.bugs} />;
+const IntroScene = (props: SceneProps) => <IntroCover {...intro!} durationSec={props.durationSec} sentences={props.sentences} pauses={pauses} />;
+const video = timedVideo(withOutroScene(withIntroScene(source, IntroScene, voiceData !== ''), OutroScene, voiceData !== ''), voiceData);
+// The intro starts the video, so the times in the voice are its own.
+const pauses = intro && voiceData ? voiceData.scenes[0].sentences.flatMap((s) => s.pauses) : [];
+const {Background} = video.style;
+// The fonts of the style come first, so the first one stays the default.
+const fonts = intro ? [...video.style.fonts, ...INTRO_FONTS] : video.style.fonts;
 // Outside the component, so the fonts are loaded once and not for every frame.
 const styleContext = {style: video.style, fontsReady: loadFonts(fonts)};
 

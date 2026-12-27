@@ -32,7 +32,8 @@ You review one Motion Lab video that someone else made. Look for reasons not to 
 
 Read `SOUL.md`, `script.md`, `bacaan.md`, and `tts.md`. Read the whole `Narasi` in order first, as a viewer who hears it once and sees nothing.
 
-- **Hook:** the first sentence gives this audience a reason to stay, and the video answers what it raises.
+- **Intro cover:** when `SOUL.md` has `## Intro`, `script.md` has `## Intro` above `## Script` with `Seri` (`BUG`, `BREAKING`, `DOCS`, or `NEW`) and a `Judul cover` of 1 to 8 words that fits the video, and the first scene is `Scene 1 - Intro` with 1 or 2 sentences. Missing or invalid is a `Blocker`.
+- **Hook:** the first sentence (with an intro, the intro and the sentence after it) gives this audience a reason to stay, and the video answers what it raises.
 - **Flow:** each sentence follows from the one before; no jumps, repetition, or sentence that can be cut without loss.
 - **Accuracy:** check every technical claim, not only those under `Perlu dicek`; name the source, or say it is unverified. A simplification must not change the mechanism. An unresolved item that could change the narration is a `Blocker`.
 - **Audience and depth:** neither too basic nor assuming what they do not know; a term is explained before the story relies on it.
@@ -48,12 +49,12 @@ Verdict: `Siap jadi voice` or `Perlu revisi`.
 
 Read `SOUL.md`, `script.md`, the visual concept, `STYLE.md`, and `voice.json` (or the `Timing` section of `script.md`). The visual concept is in `visual-concept.md`, or in an older video without that file, the `## Konsep visual` section of `script.md` and any file it points to. Imagine each scene from its frames and explanation, second by second.
 
-- **Coverage:** every scene of the script has a part, and every sentence has a visual event or a deliberate still moment.
+- **Coverage:** every scene of the script has a part (`Scene 1 - Intro` only the line `[intro cover]`), and every sentence has a visual event or a deliberate still moment.
 - **Frames** (concept in `visual-concept.md` only): each scene draws every visible change from its first screen to its last before the explanation, the drawings can be followed on their own, and they agree with the table.
 - **Timing:** `Detik` matches the sentence times minus the scene start; no event comes before the sentence that causes it; viewers have time to understand each one before the next.
 - **Accuracy:** direction, order, and relationships match the real mechanism; a metaphor says where it stops being accurate.
 - **Explanation:** every visual change helps understanding; one focal point per moment; the narration is not copied as text.
-- **Opening:** the first 3 seconds show the problem or question, also without sound.
+- **Opening:** the first 3 seconds show the problem or question, also without sound. With an intro cover, the cover title does this, and the scene after it shows the problem at once.
 - **Layout:** everything fits 1080 x 1920 with important content within x 150-930 and y 260-1440; text can be large enough for a phone; objects do not cover text or each other, also along their path when they enter or move.
 - **Continuity and closing:** recurring objects stay consistent, scenes connect, and the closing picture completes the story.
 - **Style:** follows `STYLE.md`; any deviation is named and proposed, not silent.
@@ -76,7 +77,7 @@ ffmpeg -hide_banner -nostats -i <video.mp4> -af volumedetect -vn -f null - 2>&1 
 
 Each sheet holds 8 frames, one per second, left to right and top to bottom, starting at second 0. Look at every sheet. One frame per second misses short problems, so also look at the start of each scene and anything suspicious in full size: `ffmpeg -v error -ss <second> -i <video.mp4> -frames:v 1 "$frames/<second>.jpg"`. Remove the folder afterwards.
 
-- **First 3 seconds:** the problem or question is visible, also without sound.
+- **First 3 seconds:** the problem or question is visible, also without sound. With an intro cover, its series and title match `script.md` and the title carries the question.
 - **Match with the narration:** each frame shows what is said at that time in `voice.json`; nothing important appears late or gives the answer away.
 - **Accuracy:** direction, order, and relationships in the picture match the real mechanism.
 - **Readability on a phone:** text is large enough and stays long enough; no object covers text or another object, also while moving; important content is within x 150-930 and y 260-1440.

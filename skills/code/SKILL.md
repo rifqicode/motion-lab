@@ -70,6 +70,7 @@ export default defineVideo({style, scenes: [
 ```
 
 - The screen is 1080 x 1920. Keep important text within x 150-930 and y 260-1440, clear of the Shorts, Reels, and TikTok UI.
+- When `script.md` has `## Intro`, pass it to `defineVideo` as `intro: {series, title, bugs?, ticker?}` (`Seri`, `Judul cover`, `Jumlah bug`, `Running text`). The engine draws `Scene 1 - Intro` itself: `scenes` starts at `Scene 2`. Without a `voice.json`, also set `intro.durationSec` to the length of that scene.
 - With a `voice.json`, a scene is only `{id, Component}`. The engine provides its duration and sentences. The video needs exactly the scenes of the script, in the same order.
 - A component receives `durationSec`, `sentences` (`{atSec, text}`, from `voice.json` also `endSec`), and `at`.
 - `at('phrase')` returns the second at which that phrase of the narration is spoken. The phrase must occur exactly once in the scene and stay inside one sentence; otherwise `check` reports an error. Only whole words match and a hyphen separates words, so `at('tiba')` finds two occurrences in "tiba-tiba" and fails; use the full `tiba-tiba`. Within a sentence the time is an estimate, so check it in `studio`.

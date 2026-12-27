@@ -60,6 +60,24 @@ export default defineVideo({style, scenes: [{id: 'hook', Component: Hook}]});
 - With a `voice.json`, scene lengths and sentence times come from the voice. Without one, each scene sets its own `durationSec`.
 - `at('phrase')` is when that phrase is spoken. It must occur exactly once in the scene, inside one sentence. Within a sentence the time is an estimate.
 
+### Intro
+
+`intro` adds the channel character cover as the first scene. It is narrated by the first scene of the script (`Scene 1 - Intro`), so `scenes` lists only the scenes after it and `voice.json` has one scene more. The mouth moves while a sentence is spoken, and the title and the sentence are written out by hand. The id `intro` is taken.
+
+```tsx
+export default defineVideo({style, intro: {series: 'BUG', title: 'Production lagi dikerubutin bug'}, scenes: [...]});
+```
+
+| Field | Value |
+| --- | --- |
+| `series` | `BUG`, `BREAKING`, `DOCS`, or `NEW` |
+| `title` | 1 to 8 words; `\n` forces a line break |
+| `bugs` | `BUG` only: 1 to 10, default 10 |
+| `ticker` | `BREAKING` only: the running text, default the title |
+| `durationSec` | Only without `voice.json`: the length of the cover. It then has no spoken caption and the mouth stays closed |
+
+The cover looks the same in every style, with its own colors and fonts ([engine/src/kit/fonts](../engine/src/kit/fonts)).
+
 ### Kit
 
 | Need | Exports |

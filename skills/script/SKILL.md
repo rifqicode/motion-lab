@@ -65,6 +65,24 @@ A scene is a narrative unit: start one when the situation, components, question,
 
 Verify claims that matter, especially database or framework behavior, versions, defaults, performance, numbers, security, and edge cases; research if you can. List what is unverified, implementation-dependent, or assumed under `Perlu dicek` (or `Tidak ada.`). Resolve anything that could change the narration before approval.
 
+## Intro cover
+
+When `SOUL.md` has `## Intro`, every script also has this section in `script.md`, directly above `## Script`:
+
+```markdown
+## Intro
+
+- **Seri:** BUG
+- **Judul cover:** Production lagi dikerubutin bug
+```
+
+- `Seri` is `BUG`, `BREAKING`, `DOCS`, or `NEW`, chosen by what the video is about.
+- `Judul cover` has 1 to 8 words and promises nothing the video does not deliver.
+- Optional: `- **Jumlah bug:**` 1 to 10 for `BUG` (the worse the case, the more), and `- **Running text:**` for `BREAKING`.
+- The cover is narrated: the first scene under `## Script` is `### Scene 1 - Intro`, 1 or 2 short sentences that lead into the video. The story and its hook follow from `Scene 2`.
+- The intro sentences are ordinary narration: they go into `bacaan.md` and `tts.md`, count toward `Target durasi`, and are shown on screen as they are spoken.
+- `Judul cover` is not spoken unless an intro sentence says it.
+
 ## script.md
 
 ```markdown
@@ -138,7 +156,7 @@ Write each sentence exactly as in `Narasi`: normal spelling, English terms in En
 
 ## Finish
 
-Check that the closing resolves the hook or central conflict, the scenes flow without the screen, and the three files match. A viewer question is not required. Then do the script review in `../review/SKILL.md`. Show the script, the review result with what you changed because of it, and `Perlu dicek`, give the other two paths, and **STOP** for approval. Then continue with `../voice/SKILL.md`, or `../voice/recording.md` for an own voice.
+Check that the closing resolves the hook or central conflict, the scenes flow without the screen, and the three files match. A viewer question is not required. Then do the script review in `../review/SKILL.md`. Show the intro cover (if any), the script, the review result with what you changed because of it, and `Perlu dicek`, give the other two paths, and **STOP** for approval. Then continue with `../voice/SKILL.md`, or `../voice/recording.md` for an own voice.
 
 ## Revisions
 

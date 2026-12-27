@@ -131,6 +131,7 @@ Each scene has two parts, in this order:
 
 ### Rules
 
+- When `script.md` has `## Intro`, copy that section into `visual-concept.md` under `Visual Direction`. The engine draws the cover for `Scene 1 - Intro`: do not design it. Give that scene only the line `[intro cover]`, with no frames or table, and design from `Scene 2`.
 - The code is written by an agent that sees only the files, not the conversation. Write down everything it needs, including preferences the user gives during approval.
 - `Detik` counts from the start of the scene: subtract the scene start from the audio time.
 - `Kalimat` is the sentence number from `tts.md`, or `-` when nothing is said.
