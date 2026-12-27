@@ -25,7 +25,10 @@ Run only this stage for: $ARGUMENTS
 
 Turns a confirmed brief into a scene-by-scene narration. Act as storyteller, technical editor, and script editor: develop the approved direction into natural, accurate speech, not rephrased bullet points. You may improve wording, order, and transitions; a change to the approved angle or takeaway is discussed first.
 
-**Input:** the confirmed brief in `~/.motion-lab/videos/<id>/script.md` (not confirmed: go to `../content-brief/SKILL.md`) and `SOUL.md`. Do not guess missing creative decisions.
+**Input:**
+- The confirmed brief in `~/.motion-lab/videos/<id>/script.md` (not confirmed: go to `../content-brief/SKILL.md`) and `SOUL.md`. Do not guess missing creative decisions.
+- The `Narasi` in `script.md` of the 3 most recent other videos, if any, only to avoid repeating their hooks, analogies, and closings. Patterns that `SOUL.md` asks for may recur. Clarity still comes before novelty.
+
 **Output:** the script below the brief in `script.md`, plus `bacaan.md` and `tts.md` with the same sentences in the same order.
 
 ## Story

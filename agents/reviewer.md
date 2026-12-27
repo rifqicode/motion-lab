@@ -38,6 +38,7 @@ Read `SOUL.md`, `script.md`, `bacaan.md`, and `tts.md`. Read the whole `Narasi` 
 - **Audience and depth:** neither too basic nor assuming what they do not know; a term is explained before the story relies on it.
 - **Takeaway and closing:** one message, the one in the brief; the closing resolves the hook.
 - **Spoken language:** the tone of `SOUL.md`; sentences can be said in one breath and understood on first hearing.
+- **Variety:** does not repeat the hooks, analogies, and closings in the `Narasi` of the 3 most recent other videos, if any, unless that is clearer or a pattern `SOUL.md` asks for.
 - **Duration:** estimate at 2.5-3.5 words per second plus about 0.5 s between sentences, and compare with `Target durasi`.
 - **Files:** `bacaan.md` and `tts.md` have the same sentences in the same order as `Narasi`.
 
