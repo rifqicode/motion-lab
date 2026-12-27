@@ -17,7 +17,7 @@ Run only this stage for: $ARGUMENTS
 
 1. Read `../motion-lab/SKILL.md` for the shared rules.
 2. The argument is a video ID or a preset name. If it is neither, or there is no argument, ask whether this is for a video or for a preset. A preset does not need a video.
-3. Stop when the style is approved and saved. For a video, name the next command: `/motion-lab:visual-concept <id>`.
+3. Stop when the style is approved and saved. For a video, name the next command: `/motion-lab:script <id>`, or `/motion-lab:visual-concept <id>` if its script and voice are already approved.
 
 ## Guide
 
@@ -25,9 +25,9 @@ A style is how a video looks. `STYLE.md` records the preferences and is the sour
 
 ## Choosing
 
-At the start of the visual concept stage. Presets are in `~/.motion-lab/styles/<name>/` (the user's) and `<plugin-root>/presets/<name>/` (built-in, never edit). On the same name the user's wins and is never overwritten by the built-in one.
+In the content brief stage, once the brief is clear. Show the chosen, adjusted, or new style together with the brief for one approval, instead of the separate STOPs below, and write its files after that. Presets are in `~/.motion-lab/styles/<name>/` (the user's) and `<plugin-root>/presets/<name>/` (built-in, never edit). On the same name the user's wins and is never overwritten by the built-in one.
 
-If the video already has a `STYLE.md`, keep it unless asked. Otherwise ask one question, recommending the `Style default` of `SOUL.md` if any: the default, another preset (describe each by its "Mood dan kesan"), a preset adjusted for this video, or a new style. A default that does not exist: say so and ask.
+If the video already has a `STYLE.md`, keep it unless asked. Otherwise ask one question, recommending the `Style default` of `SOUL.md` if any: the default, another preset (describe each by its "Mood and feel"), a preset adjusted for this video, or a new style. A default that does not exist: say so and ask.
 
 - **Using a preset:** copy a built-in one the user lacks to `~/.motion-lab/styles/<name>/` first, then copy `STYLE.md`, `style.tsx`, and `fonts/` into the video folder with the same relative paths. A missing `style.tsx` is written at the code stage. Videos keep their copy, so later preset changes do not affect them.
 - **Adjusting one video:** change only the video's files; show the changes and **STOP** for approval before writing.
@@ -44,15 +44,15 @@ Follow "How to ask" in `../init/SKILL.md`. The nine sections count equally; ask 
 
 | Section | Must be clear | Possibilities to explore |
 | --- | --- | --- |
-| Mood dan kesan | The feeling and what it suits | Casual handwritten notes; precise technical drawing; clean editorial |
-| Warna | A hex per role in the table below | Palette from the mood; light with one accent; dark with bright accents |
-| Font | Text font, a code font if needed, and each file's source | Built-in Patrick Hand or JetBrains Mono; the user's file; another, downloaded after consent |
+| Mood and feel | The feeling and what it suits | Casual handwritten notes; precise technical drawing; clean editorial |
+| Colors | A hex per role in the table below | Palette from the mood; light with one accent; dark with bright accents |
+| Font | Text font, a code font if needed, and each file's source | Built-in Patrick Hand or Tinos; the user's file; another, downloaded after consent |
 | Background | What is behind every scene | Plain with thin edge accents; grid or dots; fully plain |
-| Bentuk dan garis | Line thickness (`strokeWidth`), corners, shapes, own packet if wanted | Medium rounded; thin sharp; thick marker |
-| Gaya ilustrasi | How objects and diagrams are drawn | Simple line icons with soft fills; grid-aligned diagrams; hand sketch |
-| Gaya motion | How things appear and move | Smooth easing; slight bounce; drawn progressively |
-| Teks di layar | How much text and its role; none is valid | Short labels and keywords; plus short key sentences; almost none |
-| Hal yang dihindari | Off-limit visual choices; "Tidak ada" counts | Whatever contradicts the mood, named; glow and gradient; none |
+| Shapes and lines | Line thickness (`strokeWidth`), corners, shapes, own packet if wanted | Medium rounded; thin sharp; thick marker |
+| Illustration style | How objects and diagrams are drawn | Simple line icons with soft fills; grid-aligned diagrams; hand sketch |
+| Motion style | How things appear and move | Smooth easing; slight bounce; drawn progressively |
+| On-screen text | How much text and its role; none is valid | Short labels and keywords; plus short key sentences; almost none |
+| Things to avoid | Off-limit visual choices; "None" counts | Whatever contradicts the mood, named; glow and gradient; none |
 
 - Roles: `paper` (background), `surface` (panels), `ink` (text and lines), `muted` (secondary), `highlight` (behind highlighted items), `good`, `bad`, `warn`, `info` (accent and requests).
 - Propose hex values from color descriptions. `ink` needs at least 4.5:1 contrast on `paper`, `surface`, and `highlight`; `muted` at least 3:1 on `paper` and `surface`. If lower, say so and propose a fix.
@@ -61,11 +61,11 @@ Follow "How to ask" in `../init/SKILL.md`. The nine sections count equally; ask 
 ```markdown
 # STYLE
 
-## Mood dan kesan
+## Mood and feel
 
-## Warna
+## Colors
 
-| Role | Hex | Pemakaian |
+| Role | Hex | Usage |
 | --- | --- | --- |
 | paper | | |
 | surface | | |
@@ -81,15 +81,15 @@ Follow "How to ask" in `../init/SKILL.md`. The nine sections count equally; ask 
 
 ## Background
 
-## Bentuk dan garis
+## Shapes and lines
 
-## Gaya ilustrasi
+## Illustration style
 
-## Gaya motion
+## Motion style
 
-## Teks di layar
+## On-screen text
 
-## Hal yang dihindari
+## Things to avoid
 ```
 
 Example: `<plugin-root>/presets/doodle/STYLE.md`. Show the full draft and **STOP** for approval before saving.

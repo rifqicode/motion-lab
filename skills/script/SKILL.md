@@ -135,8 +135,8 @@ Write each sentence exactly as in `Narasi`: normal spelling, English terms in En
 
 ## Finish
 
-Check that the closing resolves the hook or central conflict, the scenes flow without the screen, and the three files match. A viewer question is not required. Show the script and `Perlu dicek`, give the other two paths, and **STOP** for approval. Then continue with `../voice/SKILL.md`, or `../voice/recording.md` for an own voice.
+Check that the closing resolves the hook or central conflict, the scenes flow without the screen, and the three files match. A viewer question is not required. Then do the script review in `../review/SKILL.md`. Show the script, the review result with what you changed because of it, and `Perlu dicek`, give the other two paths, and **STOP** for approval. Then continue with `../voice/SKILL.md`, or `../voice/recording.md` for an own voice.
 
 ## Revisions
 
-Change only the affected scenes, say what changed, update all three files, and get approval again. A change of topic, audience, or takeaway goes to the brief first. If a voice exists, run `voice` again; for a recording, name the sentences to re-record and redo the timing.
+Change only the affected scenes, say what changed, update all three files, review the script again, and get approval again. A change of topic, audience, or takeaway goes to the brief first. If a voice exists, run `voice` again; for a recording, name the sentences to re-record and redo the timing.

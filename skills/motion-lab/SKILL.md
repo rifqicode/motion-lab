@@ -1,6 +1,6 @@
 ---
 name: motion-lab
-description: 'Creates short vertical tech explainer videos (MP4, 9:16) from a topic through a collaborative workflow: channel identity, content brief, narration script, voice-over (text-to-speech or the user''s recording), visual concept, video code, and rendering. Visual preferences are saved as reusable style presets. Use when the user asks to create a video, Shorts/Reels/TikTok content, or an animated explanation of a backend or system design concept (in any language, e.g. "bikin video", "buatin konten"), when revising an existing Motion Lab video''s script, visuals, timing, or code, when creating or changing the channel identity in SOUL.md, or when creating or changing a visual style or style preset (STYLE.md).'
+description: 'Creates short vertical tech explainer videos (MP4, 9:16) from a topic through a collaborative workflow: channel identity, content brief, visual style, narration script, voice-over (text-to-speech or the user''s recording), visual concept, video code, rendering, and reviews of the script, the visual concept, and the finished video. Visual preferences are saved as reusable style presets. Use when the user asks to create a video, Shorts/Reels/TikTok content, or an animated explanation of a backend or system design concept (in any language, e.g. "bikin video", "buatin konten"), when revising an existing Motion Lab video''s script, visuals, timing, or code, when reviewing a video''s script or visual concept or whether it is fit to publish, when creating or changing the channel identity in SOUL.md, or when creating or changing a visual style or style preset (STYLE.md).'
 ---
 
 # motion-lab
@@ -13,7 +13,7 @@ Turns a topic into a short explainer video in stages. Every video has its own co
 
 - Talk to the user in their language.
 - Write narration and on-screen text in the language and tone of `SOUL.md`; keep technical terms in their usual form.
-- Keep the headings and field names of `SOUL.md`, `STYLE.md`, `script.md`, `bacaan.md`, and `tts.md` exactly as in their templates; write their content in the user's language.
+- Keep the headings and field names of `SOUL.md`, `STYLE.md`, `script.md`, `visual-concept.md`, `bacaan.md`, and `tts.md` exactly as in their templates; write their content in the user's language.
 
 ## User data
 
@@ -25,7 +25,8 @@ All video data is under `~/.motion-lab/`, never in the plugin folder or the open
   config.json              TTS installation, written by tts:setup
   styles/<name>/           the user's style presets: STYLE.md, style.tsx, fonts/
   videos/<id>/
-    script.md              brief, script, visual concept, and timing of an own recording
+    script.md              brief, script, and timing of an own recording
+    visual-concept.md      visual concept
     bacaan.md              reading copy
     tts.md                 text-to-speech copy
     voice/                 one audio file per sentence
@@ -37,6 +38,10 @@ All video data is under `~/.motion-lab/`, never in the plugin folder or the open
     video.mp4
 ```
 
+### Visual concept file
+
+The visual concept of a video is in `visual-concept.md`, or in an older video without that file, the `## Konsep visual` section of `script.md` and any file it points to. If both exist, `visual-concept.md` wins. Never move an older concept unless the user asks.
+
 ## Workflow
 
 Read a stage's guide only when that stage begins.
@@ -44,20 +49,19 @@ Read a stage's guide only when that stage begins.
 | Stage | Guide | STOP: wait for the user to |
 | --- | --- | --- |
 | 1. Channel identity, only if `SOUL.md` is missing or incomplete | `../init/SKILL.md` | approve `SOUL.md` |
-| 2. Content brief | `../content-brief/SKILL.md` | confirm the brief |
-| 3. Script, `bacaan.md`, `tts.md` | `../script/SKILL.md` | approve the script |
+| 2. Content brief and style | `../content-brief/SKILL.md`, with `../style/SKILL.md` | approve the brief and `STYLE.md` together |
+| 3. Script, `bacaan.md`, `tts.md`; script review | `../script/SKILL.md`, then `../review/SKILL.md` | approve the reviewed script |
 | 4. Voice and timing (text-to-speech) | `../voice/SKILL.md` | approve the voice |
 | 4. Own recording, only if the user wants their own voice | `../voice/recording.md` | provide it, or accept estimated timing |
-| 5a. Style | `../style/SKILL.md` | approve `STYLE.md` |
-| 5b. Visual concept | `../visual-concept/SKILL.md` | approve the concept |
-| 6. Code; `check` must pass; offer `studio` | `../code/SKILL.md` | |
-| 7. Render and handover | `../render/SKILL.md` | review the video |
+| 5. Visual concept; concept review | `../visual-concept/SKILL.md`, then `../review/SKILL.md` | approve the reviewed concept |
+| 6. Code, by the `motion-lab:video-coder` agent; `check` must pass; offer `studio` | "Calling the coder" in `../code/SKILL.md` | |
+| 7. Render, video review, and handover | `../render/SKILL.md`, then `../review/SKILL.md` | approve the video |
 
 After the video is approved, offer to save a new or adjusted style as a preset.
 
 ## Revisions
 
-Find the video in `~/.motion-lab/videos/` (if unclear, list them and ask). Read its `script.md`, `STYLE.md`, and `Video.tsx`, then resume at the earliest affected stage:
+Find the video in `~/.motion-lab/videos/` (if unclear, list them and ask). Read its `script.md`, visual concept, and `STYLE.md`, then resume at the earliest affected stage:
 
 | Requested change | Start from |
 | --- | --- |
@@ -67,6 +71,7 @@ Find the video in `~/.motion-lab/videos/` (if unclear, list them and ask). Read 
 | Visual approach, layout, composition | Visual concept |
 | Colors, font, background, other style | Style, then visual concept and code |
 | Visual bugs, animation, implementation | Code |
+| Only a review of the script, visual concept, or video | Review |
 | Channel identity | Updating channel identity |
 | Presets or the default style | Updating a style |
 
@@ -92,11 +97,20 @@ Follow `../init/SKILL.md`. Change only what was asked, show the changes, and sav
 
 Follow `../style/SKILL.md`. The default style is `Style default` in `SOUL.md`. Existing videos keep their own copy.
 
+## Agents
+
+The main agent talks to the user, holds the approvals, and does every stage except two:
+
+- `motion-lab:video-coder` writes and fixes the code; the same one is kept for revisions.
+- `motion-lab:reviewer` does every review; always a new one.
+
+They see only the files and what you send them. Record what the user decides in the video's files, not only in the conversation.
+
 ## Approval and prerequisites
 
 - Before a stage, read its guide and check that its inputs exist and are approved. A file existing does not mean it is approved.
-- The user owns the creative decisions. Silence is not approval, and passing `check` is not creative approval.
-- Skip a STOP only if the user explicitly asks; they may authorize several stages at once.
+- The user owns the creative decisions. Silence is not approval, and neither passing `check` nor a review verdict is creative approval.
+- Skip a STOP only if the user explicitly asks; they may authorize several stages at once. Skipping a STOP does not skip the reviews; if one ends in `Perlu revisi`, stop there.
 - A material change to an approved result needs approval again.
 
 ## Commands

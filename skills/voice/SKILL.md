@@ -19,7 +19,7 @@ Run only this stage for: $ARGUMENTS
 2. The argument is a video ID. With no argument, list `~/.motion-lab/videos/` and ask which one. If there are no videos, ask the user to run `/motion-lab:content-brief` first.
 3. Required input: the approved script in `script.md`, and `tts.md`. A file existing does not mean it is approved; ask if unsure. If they are missing, ask the user to run `/motion-lab:script <id>` first.
 4. If this stage already has output, treat the request as a revision and follow "Change impact" in `../motion-lab/SKILL.md`.
-5. Stop when the voice or timing is approved, even if the guide says to continue. Name the next command: `/motion-lab:style <id>`.
+5. Stop when the voice or timing is approved, even if the guide says to continue. Name the next command: `/motion-lab:visual-concept <id>`.
 
 ## Guide
 

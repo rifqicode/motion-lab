@@ -18,14 +18,28 @@ Run only this stage for: $ARGUMENTS
 1. Read `../motion-lab/SKILL.md` for the shared rules.
 2. The argument is a video ID. With no argument, list `~/.motion-lab/videos/` and ask which one. If there are no videos, ask the user to run `/motion-lab:content-brief` first.
 3. Required input: the approved visual concept and `STYLE.md`. A file existing does not mean it is approved; ask if unsure. If they are missing, ask the user to run `/motion-lab:visual-concept <id>` first.
-4. Follow this guide and "Commands" in `../motion-lab/SKILL.md`. Offer `studio`. If this stage already has output, treat the request as a revision and follow "Change impact" in `../motion-lab/SKILL.md`.
+4. Follow "Calling the coder". Offer `studio`. If this stage already has output, treat the request as a revision and follow "Change impact" in `../motion-lab/SKILL.md`.
 5. Stop when `check` passes, without rendering. Name the next command: `/motion-lab:render <id>`.
+
+## Calling the coder
+
+Skip this section if you are the coder.
+
+The code is written by the `motion-lab:video-coder` agent, so the kit, the code, and the `check` rounds stay out of the main conversation. Do not read or edit the code yourself.
+
+- **Before calling:** the coder sees only files, not the conversation. Make sure every visual preference the user gave is in the visual concept (see "Visual concept file" in `../motion-lab/SKILL.md`) or `STYLE.md`.
+- **Give it** the video folder, the absolute path of `<plugin-root>`, and the task. For a revision, also give the scene or second and the user's request in their own words.
+- **Revisions go to the same coder**, by sending it a message, so it still knows its code. If it can no longer be reached, start a new one; it continues from the existing files.
+- **A change to the approved concept** goes into the visual concept file first, with approval, and then to the coder. A small fix that fits the concept goes to the coder directly.
+- **Questions and deviations** in its report go to the user; do not answer them yourself unless an approved file already does. Send the answer to the same coder.
+- **When it reports that `check` passes,** run `check` once yourself, then give the user the remaining warnings, the deviations, and the seconds to look at, and offer `studio`.
+- If `motion-lab:video-coder` is not available, start a fresh general-purpose agent and tell it to follow `<plugin-root>/agents/video-coder.md`. If no subagent can be started, follow the guide below yourself and say so.
 
 ## Guide
 
 Turns the approved script, voice, visual concept, and style into `Video.tsx`.
 
-**Input:** `script.md`, `STYLE.md`, and `voice.json` in `~/.motion-lab/videos/<id>/`. A video with an own recording has no `voice.json`.
+**Input:** `script.md`, the visual concept, `STYLE.md`, and `voice.json` in `~/.motion-lab/videos/<id>/`. The visual concept is in `visual-concept.md`, or in an older video without that file, the `## Konsep visual` section of `script.md` and any file it points to. In each scene, the `Visual` frames show what the screen must look like, and `Penjelasan untuk coder` gives positions, timing, and motion. A video with an own recording has no `voice.json`.
 **Output:** `Video.tsx` and `style.tsx` in that folder that pass `check`.
 
 If the folder has no `style.tsx`, write it first, following "Writing style.tsx" in `../style/SKILL.md`.

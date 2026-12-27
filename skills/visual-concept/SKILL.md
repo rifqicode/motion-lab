@@ -1,6 +1,6 @@
 ---
 name: visual-concept
-description: 'Motion Lab stage: design the visual concept of an approved script.'
+description: 'Motion Lab stage: design and review the visual concept of an approved script.'
 argument-hint: '[video id]'
 disable-model-invocation: true
 ---
@@ -29,7 +29,7 @@ You are a visual storyteller and creative director. Plan what viewers see so the
 - `script.md` in `~/.motion-lab/videos/<id>/`: approved script and `Yang terjadi` (not approved: go back to `../script/SKILL.md`).
 - `voice.json` there, or the `Timing` section of `script.md` for an own recording.
 - `SOUL.md`, and the video's `STYLE.md` (missing: follow `../style/SKILL.md`).
-- `Konsep visual` of the 3 most recent videos, if any, to avoid repeating metaphors, compositions, sequences, and transitions. Clarity still comes before novelty.
+- The visual concept of the 3 most recent videos, if any (see "Visual concept file" in `../motion-lab/SKILL.md`), to avoid repeating metaphors, compositions, sequences, and transitions. Clarity still comes before novelty.
 
 ## Design
 
@@ -50,12 +50,17 @@ The voice is the source of truth: never change narration or duration, or invent 
 
 ## Output
 
-Write it in `script.md`, with one scene part for every scene of the script:
+Write it in `visual-concept.md` in the video folder, never in `script.md`. To revise an older video that still keeps its concept in `script.md`, edit it there in its existing format; move it to `visual-concept.md` only if the user asks.
+
+Each scene has two parts, in this order:
+
+1. **`Visual`:** the whole scene drawn as text, from its first frame to its last. The user must be able to follow the scene from the drawings alone, without reading the explanation.
+2. **`Penjelasan untuk coder`:** what the drawings cannot show, so the coder understands the visual goal and can build it.
 
 ````markdown
-## Konsep visual
+# Konsep visual
 
-### Visual Direction
+## Visual Direction
 
 - **Core message:** Main idea viewers should understand.
 - **Audience consideration:** What the audience already knows and what needs visual explanation.
@@ -64,40 +69,74 @@ Write it in `script.md`, with one scene part for every scene of the script:
 - **Visual continuity:** Elements that persist across scenes.
 - **Creative direction:** Overall visual storytelling approach.
 - **Previous video differentiation:** How this video avoids unnecessary repetition.
+- **User preferences:** What the user asked for or ruled out in the conversation, or `Tidak ada`.
 
-### Scene 1 - [Scene Title]
+## Scene 1 - [Scene Title]
+
+### Visual
+
+```text
+[F1] 0.0s | -
++--------------------------------+
+|                                |
+|            [Client]            |
+|                                |
++--------------------------------+
+                |
+                v  request leaves the client
+[F2] 0.3s | 01-1 "First words of the sentence"
++--------------------------------+
+|            [Client]            |
+|               o  request       |
+|               v                |
+|         [API Gateway]          |
++--------------------------------+
+                |
+                v  gateway forwards it, camera follows down
+[F3] 1.8s | 01-1 "words being spoken now"
++--------------------------------+
+|         [API Gateway]          |
+|               o                |
+|               v                |
+|       [Backend Service]        |
++--------------------------------+
+```
+
+### Penjelasan untuk coder
 
 - **Visual purpose:** What viewers should understand from this scene.
 - **Focal point:** What viewers should look at first.
-- **Layout:** The composition and spatial arrangement.
-- **Objects:** The important objects and their purpose.
+- **Layout:** The composition and spatial arrangement, with positions on the 1080 x 1920 screen.
+- **Objects:** The important objects, their purpose, size, and color.
 - **Transition:** How this scene connects to the next one.
 
-| Detik | Kalimat | Visual event | Motion / behavior |
-| --- | --- | --- | --- |
-| 0.0-0.3 | - | What is already on screen | How it moves or changes |
-| 0.3-3.1 | 01-1 | What appears or happens | How it moves or changes |
+| Frame | Detik | Kalimat | Visual event | Motion / behavior |
+| --- | --- | --- | --- | --- |
+| F1 | 0.0-0.3 | - | What is already on screen | How it moves or changes |
+| F2 | 0.3-1.8 | 01-1 | What appears or happens | How it moves or changes |
+| F3 | 1.8-3.1 | 01-1 | What appears or happens | How it moves or changes |
 
-```text
-[Client]
-    |
-    v
-[API Gateway]
-    |
-    v
-[Backend Service]
-```
-
-### Perlu dicek
+## Perlu dicek
 
 - [Simplifications, misleading representations, unclear timing, or implementation limits]
 ````
 
+### Drawing the frames
+
+- Draw a frame for the first screen, for every visible change, and for the last screen of the scene. Never skip one with "same as before" or "and so on".
+- Each frame shows the whole screen at that moment, with every object still visible, in about its real position and relative size. Write on-screen text exactly as it appears.
+- The header is the frame number (restarting in each scene), the second it starts, and the sentence number with the words being spoken.
+- Label the arrow between two frames with what moves or changes. Add an in-between frame when the path matters, for example an object passing near text.
+- Keep frames at most 60 characters wide, with at most 3 elements side by side where possible.
+
+### Rules
+
+- The code is written by an agent that sees only the files, not the conversation. Write down everything it needs, including preferences the user gives during approval.
 - `Detik` counts from the start of the scene: subtract the scene start from the audio time.
 - `Kalimat` is the sentence number from `tts.md`, or `-` when nothing is said.
-- The diagram shows composition, at most 3 elements side by side where possible; add one when the composition changes much.
+- Every frame has one row in the table, and every row has a frame.
 - List simplifications, possibly misleading visuals, unclear timing, and implementation limits under `Perlu dicek`, or `Tidak ada`.
 
 ## Approval
 
-Present the concept, the creative direction, the key choices and why, and anything unclear, then **STOP** for approval. Challenge choices that reduce clarity or accuracy, but the user decides. On revision, change only the relevant parts and get approval again. Write no code before approval.
+First do the concept review in `../review/SKILL.md`. Then present the concept, the creative direction, the key choices and why, the review result with what you changed because of it, and anything unclear, and **STOP** for approval. Challenge choices that reduce clarity or accuracy, but the user decides. On revision, change only the relevant parts, review the concept again, and get approval again. Write no code before approval.

@@ -5,13 +5,11 @@ A Claude Code plugin that turns a topic into a short vertical tech explainer vid
 ## How it works
 
 ```text
-init ─► content-brief ─► script ─► voice ─► style ─► visual-concept ─► code ─► render
-(once)                                                                          │
-                                                                                ▼
-                                                                            video.mp4
+init ─► content-brief + style ─► script ─► voice ─► visual-concept ─► code ─► render ─► video.mp4
+(once)                           review                 review                review
 ```
 
-Stages that need a creative decision stop for your approval. Channel identity (`SOUL.md`) is made once and reused by every video.
+Claude reviews the script before it becomes a voice, the visual concept before it becomes code, and the finished video before you publish it. Stages that need a creative decision stop for your approval. Channel identity (`SOUL.md`) is made once and reused by every video.
 
 ## Quick start
 
@@ -49,19 +47,21 @@ Full instructions, including the Colab voice engine: [SETUP.md](SETUP.md).
 | --- | --- |
 | [`/motion-lab:motion-lab`](docs/skills.md#motion-lab) | The full workflow, from topic to MP4 |
 | [`/motion-lab:init`](docs/skills.md#init) | Channel identity |
-| [`/motion-lab:content-brief`](docs/skills.md#content-brief) | Angle, takeaway, and story flow |
+| [`/motion-lab:content-brief`](docs/skills.md#content-brief) | Angle, takeaway, and story flow; then the style |
+| [`/motion-lab:style`](docs/skills.md#style) | Colors, fonts, and look |
 | [`/motion-lab:script`](docs/skills.md#script) | Narration |
 | [`/motion-lab:voice`](docs/skills.md#voice) | Voice-over and timing |
-| [`/motion-lab:style`](docs/skills.md#style) | Colors, fonts, and look |
 | [`/motion-lab:visual-concept`](docs/skills.md#visual-concept) | What happens on screen |
 | [`/motion-lab:code`](docs/skills.md#code) | Video code |
 | [`/motion-lab:render`](docs/skills.md#render) | Final MP4 |
+| [`/motion-lab:review`](docs/skills.md#review) | Review of a script, visual concept, or finished video |
 
 ## Project structure
 
 ```text
 .claude-plugin/   plugin manifest
 skills/           one guide per stage, read by Claude
+agents/           the video coder and the independent reviewer
 engine/           commands, video kit, and text-to-speech
 presets/          built-in visual styles
 docs/             documentation
