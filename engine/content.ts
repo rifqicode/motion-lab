@@ -3,7 +3,7 @@ import {existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, 
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {bundle, type WebpackOverrideFn} from '@remotion/bundler';
-import {renderFrames, renderMedia, selectComposition} from '@remotion/renderer';
+import {getCompositions, renderFrames, renderMedia, renderStill, selectComposition} from '@remotion/renderer';
 import {voiceStatus} from './tts/script.ts';
 import {contrastProblems, findProblems, formatProblem, PROBE_PREFIX, sampleFrames, type Crash, type Outline, type Problem, type Sample} from './src/kit/check.ts';
 import {sourceProblems} from './src/kit/source.ts';
@@ -143,6 +143,23 @@ export const renderContent = (dir: string) =>
     const partial = join(dir, '.video.partial.mp4');
     try {
       await renderMedia({serveUrl, composition, codec: 'h264', outputLocation: partial, concurrency: 4, logLevel: 'error'});
+      renameSync(partial, output);
+    } finally {
+      rmSync(partial, {force: true});
+    }
+    return output;
+  });
+
+/** Renders thumbnail.png of the video in dir; the previous one is replaced only after a complete render. */
+export const renderThumbnail = (dir: string) =>
+  withContent(dir, async (serveUrl) => {
+    const composition = (await getCompositions(serveUrl, {logLevel: 'error'})).find(({id}) => id === 'thumbnail');
+    if (!composition) throw new Error('A thumbnail needs `intro` in defineVideo.');
+    const output = join(dir, 'thumbnail.png');
+    const partial = join(dir, '.thumbnail.partial.png');
+    try {
+      // The last frame, where the character has settled into its pose.
+      await renderStill({serveUrl, composition, frame: composition.durationInFrames - 1, output: partial, imageFormat: 'png', logLevel: 'error'});
       renameSync(partial, output);
     } finally {
       rmSync(partial, {force: true});

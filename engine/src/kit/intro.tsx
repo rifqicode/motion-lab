@@ -6,12 +6,15 @@ import type {Intro, Sentence} from './defineVideo.ts';
 import {mouthOpen, type Pause} from './speech.ts';
 import mono from './fonts/DejaVuSansMono-Bold.ttf';
 import hand from './fonts/PatrickHand-Regular.ttf';
+import sans from './fonts/Arimo-Bold.ttf';
 
 export const MONO = 'Intro Mono';
 export const HAND = 'Intro Hand';
+export const SANS = 'Intro Sans';
 export const INTRO_FONTS: Font[] = [
   {family: MONO, src: mono, descriptors: {weight: 'bold'}},
   {family: HAND, src: hand},
+  {family: SANS, src: sans, descriptors: {weight: 'bold'}},
 ];
 
 // The motion is timed in frames at this rate, whatever the rate of the video.
@@ -21,13 +24,21 @@ export const useBaseFrame = () => (useCurrentFrame() * BASE_FPS) / useVideoConfi
 export const INK = '#2B2140', CREAM = '#F6EFE8', SKIN = '#FFD3AE', HAIR = '#3B2A5C', BLUE = '#5B6CFF';
 export const O = {stroke: INK, strokeWidth: 14, strokeLinejoin: 'round', strokeLinecap: 'round'} as const;
 
-type Mood = 'panic' | 'serious' | 'smile';
+type Mood = 'panic' | 'serious' | 'smile' | 'grin';
 
 /** talk is how far the mouth is open while speaking, or 0 when silent. */
 const Mouth = ({mood, talk}: {mood: Mood; talk: number}) => {
   if (talk > 0) return <ellipse cx="540" cy="670" rx="55" ry={8 + 54 * talk} fill="#7A2E45" {...O} />;
   if (mood === 'panic') return <path d="M485 675Q512 652 540 675T595 675" fill="none" {...O} />;
   if (mood === 'serious') return <path d="M475 665Q540 685 605 655" fill="none" {...O} />;
+  if (mood === 'grin') {
+    return (
+      <g>
+        <path d="M432 628Q540 650 648 628Q635 722 540 724Q445 722 432 628Z" fill="#fff" {...O} />
+        <path d="M441 667Q540 690 639 667M492 645V674M540 650V678M588 645V674M495 682V712M540 685V720M585 682V712" fill="none" stroke={INK} strokeWidth="6" />
+      </g>
+    );
+  }
   return <path d="M485 660Q540 698 595 660" fill="none" {...O} />;
 };
 
@@ -79,8 +90,8 @@ const Bug = ({x, y, delay, rot, leaveAt}: {x: number; y: number; delay: number; 
   );
 };
 
-/** done is the outro: the same character after the story. */
-type ArtProps = Intro & {talk: number; done?: boolean};
+/** done is the outro: the same character after the story. still is the thumbnail. */
+type ArtProps = Intro & {talk: number; done?: boolean; still?: boolean};
 
 const BugArt = ({bugs = BUGS.length, talk, done}: ArtProps) => (
   <g>
@@ -89,7 +100,7 @@ const BugArt = ({bugs = BUGS.length, talk, done}: ArtProps) => (
   </g>
 );
 
-const BreakingArt = ({title, ticker = title, talk, done}: ArtProps) => {
+const BreakingArt = ({title, ticker = title, talk, done, still}: ArtProps) => {
   const f = useBaseFrame();
   const running = done ? 'SEKIAN • KOMEN DI BAWAH' : `BREAKING • ${ticker.replace(/\s+/g, ' ')} •`;
   // Loops once the text has left the screen; a monospace letter is about 0.6 of the size wide.
@@ -106,14 +117,14 @@ const BreakingArt = ({title, ticker = title, talk, done}: ArtProps) => {
         <rect width="1080" height="80" fill={INK} />
         <clipPath id="ticker-bar"><rect width="1080" height="80" /></clipPath>
         <g clipPath="url(#ticker-bar)">
-          <text x={done ? 540 : x} textAnchor={done ? 'middle' : 'start'} y="54" fontSize="42" fontWeight="bold" fill="#F2B824" fontFamily={MONO}>{running}</text>
+          <text x={done ? 540 : still ? 200 : x} textAnchor={done ? 'middle' : 'start'} y="54" fontSize="42" fontWeight="bold" fill="#F2B824" fontFamily={MONO}>{running}</text>
         </g>
       </g>
     </g>
   );
 };
 
-const DocsArt = ({talk, done}: ArtProps) => {
+const ExplainArt = ({talk, done, still}: ArtProps) => {
   const f = useBaseFrame();
   const raise = done ? -30 * Math.sin(Math.PI * Math.min(1, Math.max(0, (f - 120) / 24))) : 0;
   return (
@@ -121,7 +132,7 @@ const DocsArt = ({talk, done}: ArtProps) => {
     <Body fill="#D96C5F" />
     <path d="M440 795L540 1100L640 795Z" fill="#fff" {...O} />
     <path d="M290 850V1100M790 850V1100M180 990H360M720 990H900" fill="none" stroke="#A8483F" strokeWidth="14" />
-    <Head mood="smile" talk={talk}>
+    <Head mood={still ? 'grin' : 'smile'} talk={talk}>
       <g transform={`translate(0 ${raise})`} fill="none" {...O}><circle cx="422" cy="540" r="72" /><circle cx="658" cy="540" r="72" /><path d="M494 530Q540 505 586 530" /></g>
     </Head>
     <g transform="translate(850 970)"><rect width="120" height="130" rx="20" fill={BLUE} {...O} /><path d="M120 30Q175 60 120 100" fill="none" {...O} /></g>
@@ -129,12 +140,12 @@ const DocsArt = ({talk, done}: ArtProps) => {
   );
 };
 
-const NewArt = ({talk, done}: ArtProps) => {
+const NewArt = ({talk, done, still}: ArtProps) => {
   const f = useBaseFrame();
   const open = done ? 1 : spring({frame: f - 20, fps: BASE_FPS, config: {damping: 10}});
   return (
     <g>
-      <Body fill="#3BB273" /><Head mood="smile" talk={talk} />
+      <Body fill="#3BB273" /><Head mood={still ? 'grin' : 'smile'} talk={talk} />
       <g opacity={done ? 0 : open} fill="#F2B824">
         {[[150, 720], [930, 690], [240, 560], [860, 500], [540, 830]].map(([x, y], i) => (
           <path key={i} transform={`translate(${x} ${y - Math.sin((f + i * 9) / 6) * 15}) scale(${open})`} d="M0-55L14-14L55 0L14 14L0 55L-14 14L-55 0L-14-14Z" />
@@ -157,7 +168,7 @@ const NewArt = ({talk, done}: ArtProps) => {
 export const SERIES: Record<Intro['series'], {color: string; Art: FC<ArtProps>}> = {
   BUG: {color: '#FF7B8A', Art: BugArt},
   BREAKING: {color: '#F2B824', Art: BreakingArt},
-  DOCS: {color: BLUE, Art: DocsArt},
+  EXPLAIN: {color: BLUE, Art: ExplainArt},
   NEW: {color: '#3BB273', Art: NewArt},
 };
 
@@ -165,7 +176,7 @@ const LINE_CHARS = 18;
 const longest = (lines: string[]) => Math.max(...lines.map((line) => line.length));
 
 /** The lines of a title: as written if it has line breaks, else split into lines of about equal length. */
-const linesOf = (title: string) => {
+export const linesOf = (title: string) => {
   if (title.trim().includes('\n')) return title.trim().split('\n');
   const words = title.trim().split(/\s+/);
   const split = (from: number, count: number): string[] => {

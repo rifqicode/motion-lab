@@ -6,6 +6,7 @@ import {loadFonts} from '../styles/fonts.ts';
 import {withIntroScene, withOutroScene, type SceneProps} from './defineVideo.ts';
 import {INTRO_FONTS, IntroCover} from './intro.tsx';
 import {OutroCover} from './outro.tsx';
+import {POSE_FRAME, Thumbnail} from './thumbnail.tsx';
 import {timedVideo} from './narration.ts';
 import {sceneRanges, totalFrames} from './timing.ts';
 import type {Outline} from './check.ts';
@@ -53,7 +54,15 @@ const props: ContentProps = {
   scenes: video.scenes.map(({id, durationSec, sentences}) => ({id, durationSec, sentences})),
   check: false,
 };
+const Still = () => (
+  <StyleContext value={styleContext}>
+    <Thumbnail {...intro!} />
+  </StyleContext>
+);
 registerRoot(() => (
-  <Composition id="content" component={Content} width={1080} height={1920} fps={video.fps}
-    durationInFrames={totalFrames(video.scenes, video.fps)} defaultProps={props} />
+  <>
+    <Composition id="content" component={Content} width={1080} height={1920} fps={video.fps}
+      durationInFrames={totalFrames(video.scenes, video.fps)} defaultProps={props} />
+    {intro ? <Composition id="thumbnail" component={Still} width={1080} height={1920} fps={30} durationInFrames={POSE_FRAME + 1} /> : null}
+  </>
 ));

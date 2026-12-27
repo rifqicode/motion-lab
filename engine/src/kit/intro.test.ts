@@ -25,6 +25,7 @@ const invalid: [string, object, RegExp][] = [
   ['too many bugs', {series: 'BUG', title: 'x', bugs: 11}, /intro\.bugs:/],
   ['half a bug', {series: 'BUG', title: 'x', bugs: 1.5}, /intro\.bugs:/],
   ['an empty ticker', {series: 'BREAKING', title: 'x', ticker: ''}, /intro\.ticker:/],
+  ['a version without v', {series: 'BUG', title: 'x', version: '1.0'}, /intro\.version:/],
   ['a zero duration', {series: 'BUG', title: 'x', durationSec: 0}, /intro\.durationSec:/],
 ];
 for (const [name, intro, message] of invalid) {

@@ -9,6 +9,7 @@
   "scripts": {
     "check": "node check.ts",
     "render": "node render.ts",
+    "thumbnail": "node thumbnail.ts",
     "tts:setup": "node tts-setup.ts",
     "voice": "node voice.ts",
     "studio": "exec node studio.ts",

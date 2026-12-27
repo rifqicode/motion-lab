@@ -32,7 +32,7 @@ You review one Motion Lab video that someone else made. Look for reasons not to 
 
 Read `SOUL.md`, `script.md`, `bacaan.md`, and `tts.md`. Read the whole `Narasi` in order first, as a viewer who hears it once and sees nothing.
 
-- **Intro cover:** when `SOUL.md` has `## Intro`, `script.md` has `## Intro` above `## Script` with `Seri` (`BUG`, `BREAKING`, `DOCS`, or `NEW`) and a `Judul cover` of 1 to 8 words that fits the video, and the first scene is `Scene 1 - Intro` with 1 or 2 sentences. Missing or invalid is a `Blocker`.
+- **Intro cover:** when `SOUL.md` has `## Intro`, `script.md` has `## Intro` above `## Script` with `Seri` (`BUG`, `BREAKING`, `EXPLAIN`, or `NEW`) and a `Judul cover` of 1 to 8 words that fits the video, and the first scene is `Scene 1 - Intro` with 1 or 2 sentences. Missing or invalid is a `Blocker`.
 - **Hook:** the first sentence (with an intro, the intro and the sentence after it) gives this audience a reason to stay, and the video answers what it raises.
 - **Flow:** each sentence follows from the one before; no jumps, repetition, or sentence that can be cut without loss.
 - **Accuracy:** check every technical claim, not only those under `Perlu dicek`; name the source, or say it is unverified. A simplification must not change the mechanism. An unresolved item that could change the narration is a `Blocker`.

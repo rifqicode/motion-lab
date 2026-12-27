@@ -8,13 +8,13 @@ export type SceneProps = {durationSec: number; sentences: Sentence[]; at: (phras
 export type SceneDef = {id: string; durationSec: number; sentences?: Sentence[]; Component: FC<SceneProps>};
 /** A scene of a video with a voice.json, which provides its times and sentences. */
 type NarratedSceneDef = {id: string; durationSec?: never; sentences?: never; Component: FC<SceneProps>};
-const INTRO_SERIES = ['BUG', 'BREAKING', 'DOCS', 'NEW'] as const;
+const INTRO_SERIES = ['BUG', 'BREAKING', 'EXPLAIN', 'NEW'] as const;
 /**
  * The character cover, narrated by the first scene of the script. title has at most 8 words; a line break in it splits the line.
- * durationSec is only for a video without voice.json.
+ * durationSec is only for a video without voice.json. version is the label on the thumbnail, such as v1.3.
  * bugs (1-10) is for BUG: the worse the case, the more. ticker is the running text of BREAKING, else the title.
  */
-export type Intro = {series: (typeof INTRO_SERIES)[number]; title: string; bugs?: number; ticker?: string; durationSec?: number};
+export type Intro = {series: (typeof INTRO_SERIES)[number]; title: string; bugs?: number; ticker?: string; durationSec?: number; version?: string};
 /** The closing card after the last scene; needs an intro, whose series it takes. Silent for now. */
 export type Outro = {lesson: string; question: string; durationSec?: number};
 export type VideoDef = {style: Style; fps?: number; intro?: Intro; outro?: Outro; scenes: (SceneDef | NarratedSceneDef)[]};
@@ -42,12 +42,13 @@ const outroProblems = (outro: Outro | undefined, intro: Intro | undefined) => {
 
 const introProblems = (intro: Intro | undefined) => {
   if (!intro) return [];
-  const {series, title, bugs, ticker, durationSec} = intro;
+  const {series, title, bugs, ticker, durationSec, version} = intro;
   const problems: string[] = [];
   if (!INTRO_SERIES.includes(series)) problems.push(`intro.series: must be one of ${INTRO_SERIES.join(', ')}`);
   if (!title?.trim() || title.trim().split(/\s+/).length > MAX_TITLE_WORDS) problems.push(`intro.title: must have 1 to ${MAX_TITLE_WORDS} words`);
   if (bugs !== undefined && !(Number.isInteger(bugs) && bugs >= 1 && bugs <= MAX_BUGS)) problems.push(`intro.bugs: must be a whole number from 1 to ${MAX_BUGS}`);
   if (ticker !== undefined && !ticker.trim()) problems.push('intro.ticker: is empty');
+  if (version !== undefined && !/^v\d{1,3}\.\d{1,3}$/.test(version)) problems.push('intro.version: must look like v1.0');
   if (durationSec !== undefined && !(durationSec > 0 && durationSec < Infinity)) problems.push('intro.durationSec: must be more than 0');
   return problems;
 };

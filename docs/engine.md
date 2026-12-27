@@ -70,13 +70,18 @@ export default defineVideo({style, intro: {series: 'BUG', title: 'Production lag
 
 | Field | Value |
 | --- | --- |
-| `series` | `BUG`, `BREAKING`, `DOCS`, or `NEW` |
+| `series` | `BUG`, `BREAKING`, `EXPLAIN`, or `NEW` |
 | `title` | 1 to 8 words; `\n` forces a line break |
 | `bugs` | `BUG` only: 1 to 10, default 10 |
 | `ticker` | `BREAKING` only: the running text, default the title |
+| `version` | Optional label on the thumbnail, such as `v1.3` |
 | `durationSec` | Only without `voice.json`: the length of the cover. It then has no spoken caption and the mouth stays closed |
 
 The cover looks the same in every style, with its own colors and fonts ([engine/src/kit/fonts](../engine/src/kit/fonts)).
+
+### Thumbnail
+
+`npm --prefix engine run thumbnail -- <video-folder>` writes `thumbnail.png` (1080 x 1920) from `intro`: logo, `version`, series tag, title, and the character. It needs no extra code in the video.
 
 ### Kit
 

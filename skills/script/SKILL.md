@@ -74,10 +74,12 @@ When `SOUL.md` has `## Intro`, every script also has this section in `script.md`
 
 - **Seri:** BUG
 - **Judul cover:** Production lagi dikerubutin bug
+- **Versi:** v1.0
 ```
 
-- `Seri` is `BUG`, `BREAKING`, `DOCS`, or `NEW`, chosen by what the video is about.
+- `Seri` is `BUG`, `BREAKING`, `EXPLAIN`, or `NEW`, chosen by what the video is about.
 - `Judul cover` has 1 to 8 words and promises nothing the video does not deliver.
+- `- **Versi:**` is the label on the thumbnail: the next minor number after the highest `Versi` in the `script.md` of other videos, or `v1.0` for the first.
 - Optional: `- **Jumlah bug:**` 1 to 10 for `BUG` (the worse the case, the more), and `- **Running text:**` for `BREAKING`.
 - The cover is narrated: the first scene under `## Script` is `### Scene 1 - Intro`, 1 or 2 short sentences that lead into the video. The story and its hook follow from `Scene 2`.
 - The intro sentences are ordinary narration: they go into `bacaan.md` and `tts.md`, count toward `Target durasi`, and are shown on screen as they are spoken.

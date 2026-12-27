@@ -23,9 +23,9 @@ Run only this stage for: $ARGUMENTS
 
 ## Render handover
 
-After a successful render, report the following. Do not start a video review; the user can ask for one with `/motion-lab:review <id> video`.
+After a successful render, if `Video.tsx` sets `intro`, make the thumbnail with `npm --prefix <plugin-root>/engine run -s thumbnail -- ~/.motion-lab/videos/<id>`. Then report the following. Do not start a video review; the user can ask for one with `/motion-lab:review <id> video`.
 
-1. The rendered MP4 path.
+1. The rendered MP4 path, and the `thumbnail.png` path if made.
 2. Whether rendering completed successfully.
 3. The validation result from `check`.
 4. Any remaining warnings.
