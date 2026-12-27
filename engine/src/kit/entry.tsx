@@ -8,13 +8,14 @@ import {sceneRanges, totalFrames} from './timing.ts';
 import type {Outline} from './check.ts';
 import {CrashCatcher, Probe} from './Probe.tsx';
 import {StyleContext} from './style.ts';
+import type {Style} from '../styles/types.ts';
 
 const video = timedVideo(source, voiceData);
 const {fonts, Background} = video.style;
 // Outside the component, so the fonts are loaded once and not for every frame.
 const styleContext = {style: video.style, fontsReady: loadFonts(fonts)};
 
-type ContentProps = {fonts: string[]; scenes: Outline; check: boolean};
+type ContentProps = {fonts: string[]; colors: Style['colors']; scenes: Outline; check: boolean};
 
 const Content = ({check}: ContentProps) => {
   const frame = useCurrentFrame();
@@ -38,6 +39,7 @@ const Content = ({check}: ContentProps) => {
 // The props also tell the command line what is in the video.
 const props: ContentProps = {
   fonts: fonts.map(({family}) => family),
+  colors: video.style.colors,
   scenes: video.scenes.map(({id, durationSec, sentences}) => ({id, durationSec, sentences})),
   check: false,
 };

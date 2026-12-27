@@ -5,8 +5,9 @@ import {join} from 'node:path';
 import {bundle, type WebpackOverrideFn} from '@remotion/bundler';
 import {renderFrames, renderMedia, selectComposition} from '@remotion/renderer';
 import {voiceStatus} from './tts/script.ts';
-import {findProblems, formatProblem, PROBE_PREFIX, sampleFrames, type Crash, type Outline, type Problem, type Sample} from './src/kit/check.ts';
+import {contrastProblems, findProblems, formatProblem, PROBE_PREFIX, sampleFrames, type Crash, type Outline, type Problem, type Sample} from './src/kit/check.ts';
 import {sourceProblems} from './src/kit/source.ts';
+import type {Style} from './src/styles/types.ts';
 
 const engine = import.meta.dirname;
 const modules = join(engine, 'node_modules');
@@ -95,7 +96,7 @@ type Picture = {frame: number; jpeg: Buffer};
 
 const inspect = async (dir: string, serveUrl: string) => {
   const composition = await selectComposition({serveUrl, id: 'content', logLevel: 'error'});
-  const {scenes, fonts} = composition.props as {scenes: Outline; fonts: string[]};
+  const {scenes, fonts, colors} = composition.props as {scenes: Outline; fonts: string[]; colors: Style['colors']};
   const frames = sampleFrames(scenes, composition.fps);
   const samples = new Map<number, Sample>();
   const crashes: Crash[] = [];
@@ -115,7 +116,7 @@ const inspect = async (dir: string, serveUrl: string) => {
   // Without this, a check that saw nothing would look like a check that found nothing.
   const unseen = frames.filter((frame) => !samples.has(frame));
   if (unseen.length) throw new Error(`Check did not see frames ${unseen.join(', ')}`);
-  const problems = [...checkSource(dir), ...findProblems({scenes, fonts, fps: composition.fps, samples: frames.map((frame) => samples.get(frame)!), crashes})];
+  const problems = [...checkSource(dir), ...findProblems({scenes, fonts, fps: composition.fps, samples: frames.map((frame) => samples.get(frame)!), crashes}), ...contrastProblems(colors)];
   return {composition, problems, pictures: pictures.sort((a, b) => a.frame - b.frame)};
 };
 

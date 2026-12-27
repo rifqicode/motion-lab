@@ -79,11 +79,11 @@ export default defineVideo({style, scenes: [{id: 'hook', Component: Hook}]});
 | Level | Problems |
 | --- | --- |
 | Error | A scene that crashes; text that does not fit its box, is cut off, or stays off screen; images that do not load; CSS animations; random values, clocks, timers, or `fetch` in the code |
-| Warning | Text outside the safe area (x 150-930, y 260-1440), overlapping other text, or sticking out of its card; a font the style does not have |
+| Warning | Text outside the safe area (x 150-930, y 260-1440), overlapping other text, or sticking out of its card; a font the style does not have; text that stays smaller than 28px (reported once per text); `ink` under 4.5:1 contrast on `paper`, `surface`, or `highlight`, and `muted` under 3:1 on `paper` or `surface` (only `#rgb` and `#rrggbb` are checked); text that stays covered by a solid shape or panel |
 
 A type error, or an `at()` phrase that is missing or occurs more than once, also fails the check.
 
-It does not notice objects that cover text or each other. Look at those in `studio`.
+It does not notice objects that cover each other, or text covered by images or see-through paint. Look at those in `studio`.
 
 ## Rendering
 

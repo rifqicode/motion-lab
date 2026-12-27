@@ -88,7 +88,7 @@ describe('video folder', {concurrency: 2}, () => {
     const {status, output} = await run('check', videoFolder('bad', BAD));
     assert.equal(status, 1);
     for (const expected of BAD_REPORT) assert.match(output, expected);
-    assert.doesNotMatch(output, /\[(open|end) /, 'the good scenes must not be reported');
+    assert.doesNotMatch(output, /\[(open|behind|glass|framed|struck|undrawn|end) /, 'the good scenes must not be reported');
   });
 });
 
@@ -251,6 +251,19 @@ export default defineVideo({style, scenes: [
   {id: 'crash', durationSec: 1, Component: () => { throw new Error('boom'); }},
   {id: 'random', durationSec: 1, Component: () => <div style={at(200 + Math.random(), 600)}>Acak</div>},
   {id: 'phrase', durationSec: 1, Component: ({at}) => <div style={at('nggak ada') ? undefined : {}} />},
+  {id: 'small', durationSec: 1, Component: () => <div style={{...at(200, 600), fontSize: 20}}>Kekecilan</div>},
+  {id: 'shrunk', durationSec: 1, Component: () => <div style={{...at(200, 600), transform: 'scale(0.4)'}}>Diperkecil</div>},
+  {id: 'scaled', durationSec: 1, Component: () => <div style={{...at(200, 600), scale: '0.4'}}>Disusutkan</div>},
+  {id: 'svg', durationSec: 1, Component: () => <Canvas><g transform="translate(540 700) scale(0.4)"><Label text="Mungil" x={0} y={0} size={60} /></g></Canvas>},
+  {id: 'zoom', durationSec: 1, Component: () => <div style={{position: 'absolute', inset: 0, transform: 'scale(0.5)'}}><Canvas><Label text="Jauh" x={540} y={900} size={48} /></Canvas></div>},
+  {id: 'grown', durationSec: 1, Component: () => <Canvas><g transform="translate(540 700) scale(3)"><Label text="Besar" x={0} y={0} size={20} /></g></Canvas>},
+  {id: 'hidden', durationSec: 1, Component: () => <Canvas><Label text="Tertutup" x={540} y={700} /><circle cx={540} cy={700} r={70} fill="#f00" /></Canvas>},
+  {id: 'panel', durationSec: 1, Component: () => <><div style={at(200, 600)}>Ketiban panel</div><div style={{position: 'absolute', left: 200, top: 600, width: 260, height: 90, background: '#00f', pointerEvents: 'none'}} /></>},
+  {id: 'behind', durationSec: 1, Component: () => <Canvas><rect x={340} y={660} width={400} height={80} fill="#ff0" /><Label text="Disorot" x={540} y={700} /></Canvas>},
+  {id: 'glass', durationSec: 1, Component: () => <Canvas><Label text="Tembus" x={540} y={700} /><rect x={340} y={660} width={400} height={80} fill="#f00" opacity={0.3} /></Canvas>},
+  {id: 'framed', durationSec: 1, Component: () => <Canvas><Label text="Dibingkai" x={540} y={700} /><rect x={340} y={660} width={400} height={80} fill="none" stroke="#000" strokeWidth={6} /></Canvas>},
+  {id: 'struck', durationSec: 1, Component: () => <Canvas><Label text="Dicoret" x={540} y={700} /><path d="M340 700H740" stroke="#f00" strokeWidth={8} /></Canvas>},
+  {id: 'undrawn', durationSec: 1, Component: () => <Canvas><Label text="Belum digambar" x={540} y={700} /><path d="M340 700H740" stroke="#f00" strokeWidth={80} strokeDasharray="400 400" strokeDashoffset={400} /></Canvas>},
   {id: 'end', durationSec: 1, Component: Fine},
 ]});`;
 
@@ -268,4 +281,11 @@ const BAD_REPORT = [
   /error \[crash 0s, video 11s\]: crashes: boom/,
   /error \[phrase .*at\("nggak ada"\) in scene "phrase"/,
   /error \[Video\.tsx:\d+\]: uses Math\.random/,
+  /warning \[small .*smaller than 28px/,
+  /warning \[shrunk .*smaller than 28px/,
+  /warning \[scaled .*smaller than 28px/,
+  /warning \[svg .*smaller than 28px/,
+  /warning \[zoom .*smaller than 28px/,
+  /warning \[hidden .*covered by an object/,
+  /warning \[panel .*covered by an object/,
 ];
