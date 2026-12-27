@@ -60,9 +60,12 @@ const problemsOf = ({style, fps = DEFAULT_FPS, scenes}: VideoDef) => {
   return problems;
 };
 
+export const refuseInvalid = (problems: string[]) => {
+  if (problems.length) throw new Error(`Invalid video:\n${problems.map((p) => `- ${p}`).join('\n')}`);
+};
+
 /** Entry point of a video: the default export of its Video.tsx. */
 export const defineVideo = (video: VideoDef): Video => {
-  const problems = problemsOf(video);
-  if (problems.length) throw new Error(`Invalid video:\n${problems.map((p) => `- ${p}`).join('\n')}`);
+  refuseInvalid(problemsOf(video));
   return {...video, fps: video.fps ?? DEFAULT_FPS};
 };

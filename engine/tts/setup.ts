@@ -11,10 +11,12 @@ const NEEDED_BYTES = 1.2e9;
 const MARKER = '.motion-lab-tts.json';
 const REQUIREMENTS = join(import.meta.dirname, 'requirements.txt');
 const VERIFY = join(import.meta.dirname, 'verify.py');
-export const MODEL_FILES = [
+const MODEL_FILES = [
   'onnx/duration_predictor.onnx', 'onnx/text_encoder.onnx', 'onnx/vector_estimator.onnx', 'onnx/vocoder.onnx',
   'onnx/tts.json', 'onnx/unicode_indexer.json', 'voice_styles/M1.json',
 ];
+
+export const missingModelFiles = (folder: string) => MODEL_FILES.filter((file) => !existsSync(join(folder, 'model', file)));
 
 type SetupOptions = {
   folder: string;
@@ -85,7 +87,7 @@ const inspectFolder = (folder: string) => {
   if (!statSync(folder).isDirectory()) throw new Error(`${folder} is not a folder.`);
   if (existsSync(join(folder, MARKER))) return 'ours';
   if (!readdirSync(folder).length) return 'empty';
-  const complete = existsSync(join(folder, 'venv/bin/python')) && MODEL_FILES.every((file) => existsSync(join(folder, 'model', file)));
+  const complete = existsSync(join(folder, 'venv/bin/python')) && !missingModelFiles(folder).length;
   if (complete) return 'foreign';
   throw new Error(`${folder} is not empty and is not a complete Supertonic installation. Choose an empty or new folder; nothing was changed.`);
 };
@@ -100,7 +102,7 @@ const isComplete = (marker: string) => {
 };
 
 const freeSpace = (dir: string) => {
-  const {bavail, bsize} = statfsSync(existsSync(dir) ? dir : resolveExisting(dirname(dir)));
+  const {bavail, bsize} = statfsSync(resolveExisting(dir));
   return bavail * bsize;
 };
 const resolveExisting = (dir: string): string => (existsSync(dir) ? dir : resolveExisting(dirname(dir)));
@@ -137,7 +139,7 @@ export const setupTts = async (options: SetupOptions): Promise<SetupResult> => {
     (state === 'ours' &&
       isComplete(marker) &&
       (await verify('--versions-only').then(() => true, () => false)) &&
-      MODEL_FILES.every((file) => existsSync(join(folder, 'model', file))));
+      !missingModelFiles(folder).length);
 
   log(`Folder: ${folder}\nSize: about ${INSTALL_SIZE}\nLicense of the model: ${LICENSE_URL}\n`);
   if (reusable) {

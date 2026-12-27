@@ -27,7 +27,7 @@ export const Text = ({text, box, size = 64, align = 'left', valign = 'center', c
   const clipPath = reveal < 1 ? `inset(-10% ${100 - reveal * 100}% -30% -5%)` : undefined;
   return (
     <div style={{position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, display: 'flex', alignItems: valign === 'center' ? 'center' : `flex-${valign}`, fontFamily: JSON.stringify(fonts[0].family), color: color ?? colors.ink}}>
-      <FitText text={text} font={fontsReady} width={box.w} height={box.h} max={size} style={{lineHeight: 1.12, textAlign: align, clipPath, ...style}}>{text}</FitText>
+      <FitText text={text} font={fontsReady} width={box.w} height={box.h} max={size} style={{lineHeight: 1.12, textAlign: align, clipPath, ...style}} />
     </div>
   );
 };

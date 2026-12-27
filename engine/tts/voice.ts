@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {analyze, layout, limit, problemOf, readWav, writeWav} from './audio.ts';
 import {acquireLock} from './lock.ts';
 import {fingerprintOf, readSentences, sha256, VOICE_VERSION, type Sentence, type VoiceData, type VoiceScene, RECORDING} from './script.ts';
-import {MODEL_FILES, readConfig} from './setup.ts';
+import {missingModelFiles, readConfig} from './setup.ts';
 import {readReferenceVoice, speakWithVoxcpm, voxcpmKey, type ColabTimeouts} from './voxcpm.ts';
 
 const SYNTH = join(import.meta.dirname, 'synth.py');
@@ -79,7 +79,7 @@ const installation = (home: string, voice: string) => {
   } catch {
     throw new Error(`TTS is not set up: ${python} is missing. ${setup}`);
   }
-  const missing = MODEL_FILES.filter((file) => !existsSync(join(dir, 'model', file)));
+  const missing = missingModelFiles(dir);
   if (missing.length) throw new Error(`TTS model files are missing in ${join(dir, 'model')}: ${missing.join(', ')}. ${setup}`);
   const voices = readdirSync(join(dir, 'model/voice_styles'))
     .filter((file) => file.endsWith('.json'))
@@ -396,7 +396,6 @@ export const generateVoice = async (options: VoiceOptions): Promise<VoiceResult>
         if (!id || ids.includes(id)) continue;
         const file = join(folder, path);
         if (existsSync(file) && hashes.includes(sha256(readFileSync(file)))) rmSync(file);
-        delete manifest.owned[path];
       }
       // Sentences with the same text share a key, but each file can have its own audio.
       const hashes = sentences.map((s) => sha256(readFileSync(join(folder, `voice/${s.id}.wav`))));

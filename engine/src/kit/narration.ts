@@ -1,5 +1,5 @@
 import type {VoiceData, VoiceScene, VoiceSentence} from '../../tts/script.ts';
-import type {SceneProps, Sentence, Video} from './defineVideo.ts';
+import {refuseInvalid, type SceneProps, type Sentence, type Video} from './defineVideo.ts';
 
 type TimedScene = SceneProps & Pick<Video['scenes'][number], 'id' | 'Component'>;
 type Pause = VoiceSentence['pauses'][number];
@@ -67,18 +67,14 @@ const voicedScene = (scene: Video['scenes'][number], {start, end, sentences}: Vo
     sentences.map((s) => s.pauses.map((p) => ({start: p.start - start, end: p.end - start}))),
   );
 
-const invalid = (problems: string[]) => {
-  if (problems.length) throw new Error(`Invalid video:\n${problems.map((p) => `- ${p}`).join('\n')}`);
-};
-
 /** The video with all its times: from voice.json if there is one (data is '' if not), else as written. */
 export const timedVideo = (video: Video, data: VoiceData | ''): Omit<Video, 'scenes'> & {scenes: TimedScene[]} => {
   const scenes = video.scenes.map((scene, i) => ({scene, at: `scenes[${i}]`}));
   if (data === '') {
-    invalid(scenes.flatMap(({scene, at}) => (scene.durationSec === undefined ? [`${at}.durationSec: is missing`] : [])));
+    refuseInvalid(scenes.flatMap(({scene, at}) => (scene.durationSec === undefined ? [`${at}.durationSec: is missing`] : [])));
     return {...video, scenes: video.scenes.map((scene) => timedScene(scene, scene.durationSec!, scene.sentences ?? []))};
   }
-  invalid(scenes.flatMap(({scene, at}) => [
+  refuseInvalid(scenes.flatMap(({scene, at}) => [
     ...(scene.durationSec !== undefined ? [`${at}.durationSec: remove it, voice.json provides it`] : []),
     ...(scene.sentences !== undefined ? [`${at}.sentences: remove it, voice.json provides them`] : []),
   ]));

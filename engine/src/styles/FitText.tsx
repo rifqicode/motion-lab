@@ -1,4 +1,4 @@
-import {useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
+import {useLayoutEffect, useRef, useState, type CSSProperties} from 'react';
 import {continueRender, delayRender} from 'remotion';
 
 type Fit = {fontSize: number; overflowWrap: 'normal' | 'anywhere'; tooLong?: boolean};
@@ -15,9 +15,9 @@ const measure = (el: HTMLElement, width: number, height: number, max: number): F
   return {fontSize: max / 2, overflowWrap: 'anywhere', tooLong: true};
 };
 
-/** Text that shrinks to stay inside width x height. Children must always contain the full text. */
-export const FitText = ({text, font, width, height, max, style, children}: {
-  text: string; font: Promise<void>; width: number; height: number; max: number; style?: CSSProperties; children: ReactNode;
+/** Text that shrinks to stay inside width x height. */
+export const FitText = ({text, font, width, height, max, style}: {
+  text: string; font: Promise<void>; width: number; height: number; max: number; style?: CSSProperties;
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState<Fit | null>(null);
@@ -39,5 +39,5 @@ export const FitText = ({text, font, width, height, max, style, children}: {
   }, [fit, handle]);
   useLayoutEffect(() => () => continueRender(handle), [handle]);
 
-  return <div ref={ref} data-fit={!fit ? 'pending' : fit.tooLong ? 'too-long' : 'ok'} style={{...style, width, flexShrink: 0, fontSize: fit?.fontSize ?? max, overflowWrap: fit?.overflowWrap}}>{children}</div>;
+  return <div ref={ref} data-fit={!fit ? 'pending' : fit.tooLong ? 'too-long' : 'ok'} style={{...style, width, flexShrink: 0, fontSize: fit?.fontSize ?? max, overflowWrap: fit?.overflowWrap}}>{text}</div>;
 };
