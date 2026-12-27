@@ -1,6 +1,6 @@
 ---
 name: render
-description: 'Motion Lab stage: render the MP4, review it, and hand it over.'
+description: 'Motion Lab stage: render the MP4 and hand it over.'
 argument-hint: '[video id]'
 disable-model-invocation: true
 ---
@@ -23,21 +23,20 @@ Run only this stage for: $ARGUMENTS
 
 ## Render handover
 
-After a successful render, do the video review in `../review/SKILL.md`. Then report:
+After a successful render, report the following. Do not start a video review; the user can ask for one with `/motion-lab:review <id> video`.
 
 1. The rendered MP4 path.
 2. Whether rendering completed successfully.
 3. The validation result from `check`.
 4. Any remaining warnings.
 5. Any unresolved `Perlu dicek` items.
-6. The review result: verdict, findings, and what was not checked.
-7. The audio status and next step.
+6. The audio status and next step.
 
 Explain the audio status that applies:
 
 - **With `voice.json`:** The MP4 already contains the voice-over.
 - **With an own recording or estimated timing:** The MP4 is silent. The user can add their recording using a video editor, with both the video and the recording starting at 0.
 
-Say the video is fit to publish only if the review's verdict is `Layak tayang`, and name what it did not check. Do not add praise of your own; the user judges the final result.
+Do not say the video is fit to publish, and do not add praise of your own; the user judges the final result.
 
-**STOP:** Wait for the user to approve the video or choose what to fix. For problems the review missed, the user only needs to identify the scene or second.
+**STOP:** Wait for the user to approve the video or choose what to fix. For a problem, the user only needs to identify the scene or second.

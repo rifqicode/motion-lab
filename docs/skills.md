@@ -18,9 +18,9 @@ Each stage of a video is a skill. This page is an overview; the linked `SKILL.md
 | 4 | [voice](#voice) | video ID | `voice.wav`, `voice.json` | approval of the voice |
 | 5 | [visual-concept](#visual-concept) | video ID | `visual-concept.md` | approval of the reviewed concept |
 | 6 | [code](#code) | video ID | `Video.tsx`, `style.tsx` | — (`check` must pass) |
-| 7 | [render](#render) | video ID | `video.mp4` | approval of the reviewed video |
+| 7 | [render](#render) | video ID | `video.mp4` | approval of the video |
 
-[review](#review) runs inside stages 3, 5, and 7, and also has its own command.
+[review](#review) runs inside stages 3 and 5, and also has its own command.
 
 Without a video ID, the stage commands list your videos and ask which one; `style` first asks whether it is for a video or a preset.
 
@@ -105,7 +105,7 @@ Guide: [skills/code/SKILL.md](../skills/code/SKILL.md), agent: [agents/video-cod
 
 ## render
 
-Runs `check`, renders the MP4, [reviews](#review) it, and reports the verdict, remaining warnings, and open `Perlu dicek` items. Tell Claude the scene or second to fix, if any. After you approve the video, a new or adjusted style can be saved as a preset.
+Runs `check`, renders the MP4, and reports remaining warnings and open `Perlu dicek` items. It does not [review](#review) the video unless you ask. Tell Claude the scene or second to fix, if any. After you approve the video, a new or adjusted style can be saved as a preset.
 
 Needs: `Video.tsx`.
 
@@ -119,7 +119,7 @@ Looks for reasons not to continue. A separate agent, `motion-lab:reviewer`, does
 | --- | --- | --- |
 | Script | Before you approve the script | `Siap jadi voice` or `Perlu revisi` |
 | Concept | Before you approve the visual concept | `Siap jadi code` or `Perlu revisi` |
-| Video | After every render, on frames of the MP4 | `Layak tayang` or `Perlu revisi` |
+| Video | Only when you ask, on frames of the MP4 | `Layak tayang` or `Perlu revisi` |
 
 Findings are `Blocker`, `Perbaikan`, or `Saran`, each with a place and a fix. Script and concept findings are fixed before you see the result; for a video you choose what to fix. The verdict is advice, and you still approve.
 

@@ -1,6 +1,6 @@
 ---
 name: motion-lab
-description: 'Creates short vertical tech explainer videos (MP4, 9:16) from a topic through a collaborative workflow: channel identity, content brief, visual style, narration script, voice-over (text-to-speech or the user''s recording), visual concept, video code, rendering, and reviews of the script, the visual concept, and the finished video. Visual preferences are saved as reusable style presets. Use when the user asks to create a video, Shorts/Reels/TikTok content, or an animated explanation of a backend or system design concept (in any language, e.g. "bikin video", "buatin konten"), when revising an existing Motion Lab video''s script, visuals, timing, or code, when reviewing a video''s script or visual concept or whether it is fit to publish, when creating or changing the channel identity in SOUL.md, or when creating or changing a visual style or style preset (STYLE.md).'
+description: 'Creates short vertical tech explainer videos (MP4, 9:16) from a topic through a collaborative workflow: channel identity, content brief, visual style, narration script, voice-over (text-to-speech or the user''s recording), visual concept, video code, rendering, and reviews of the script and the visual concept, plus the finished video on request. Visual preferences are saved as reusable style presets. Use when the user asks to create a video, Shorts/Reels/TikTok content, or an animated explanation of a backend or system design concept (in any language, e.g. "bikin video", "buatin konten"), when revising an existing Motion Lab video''s script, visuals, timing, or code, when reviewing a video''s script or visual concept or whether it is fit to publish, when creating or changing the channel identity in SOUL.md, or when creating or changing a visual style or style preset (STYLE.md).'
 ---
 
 # motion-lab
@@ -55,7 +55,7 @@ Read a stage's guide only when that stage begins.
 | 4. Own recording, only if the user wants their own voice | `../voice/recording.md` | provide it, or accept estimated timing |
 | 5. Visual concept; concept review | `../visual-concept/SKILL.md`, then `../review/SKILL.md` | approve the reviewed concept |
 | 6. Code, by the `motion-lab:video-coder` agent; `check` must pass; offer `studio` | "Calling the coder" in `../code/SKILL.md` | |
-| 7. Render, video review, and handover | `../render/SKILL.md`, then `../review/SKILL.md` | approve the video |
+| 7. Render and handover | `../render/SKILL.md` | approve the video |
 
 After the video is approved, offer to save a new or adjusted style as a preset.
 

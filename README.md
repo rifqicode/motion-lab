@@ -6,10 +6,10 @@ A Claude Code plugin that turns a topic into a short vertical tech explainer vid
 
 ```text
 init ─► content-brief + style ─► script ─► voice ─► visual-concept ─► code ─► render ─► video.mp4
-(once)                           review                 review                review
+(once)                           review                 review
 ```
 
-Claude reviews the script before it becomes a voice, the visual concept before it becomes code, and the finished video before you publish it. Stages that need a creative decision stop for your approval. Channel identity (`SOUL.md`) is made once and reused by every video.
+Claude reviews the script before it becomes a voice, and the visual concept before it becomes code; a review of the finished video runs only when you ask. Stages that need a creative decision stop for your approval. Channel identity (`SOUL.md`) is made once and reused by every video.
 
 ## Quick start
 
