@@ -1,49 +1,49 @@
 # STYLE
 
-## Mood dan kesan
+## Mood and feel
 
-Santai, ramah, seperti catatan tangan di kertas krem. Cocok untuk menjelaskan konsep tanpa terasa kaku.
+Relaxed and friendly, like handwritten notes on cream paper. Suits explaining concepts without feeling stiff.
 
-## Warna
+## Colors
 
-| Role | Hex | Pemakaian |
+| Role | Hex | Usage |
 | --- | --- | --- |
-| paper | `#FAF8F2` | latar |
-| surface | `#FFFFFF` | isi card |
-| ink | `#17181C` | teks dan garis |
-| muted | `#8D9097` | teks sekunder, packet yang menunggu |
-| highlight | `#BDF3CC` | sorotan (mint), blob di latar |
-| good | `#1E9E63` | berhasil |
-| bad | `#E2493B` | gagal |
-| warn | `#D07A0C` | peringatan |
-| info | `#3B7DDD` | request yang dikirim |
+| paper | `#FAF8F2` | Background |
+| surface | `#FFFFFF` | Card fill |
+| ink | `#17181C` | Text and lines |
+| muted | `#8D9097` | Secondary text, waiting packets |
+| highlight | `#BDF3CC` | Mint fill behind highlighted items, background blobs |
+| good | `#1E9E63` | Success |
+| bad | `#E2493B` | Failure |
+| warn | `#D07A0C` | Warning |
+| info | `#3B7DDD` | Sent requests |
 
-Warna isi per jenis komponen (export `tints`): client `#CFE2FC`, service `#DDD8FA`, cache `#FFE9A8`, database `#C9F0D6`, lock `#FFDDBB`, queue `#FAD3E2`.
+Fill color per component kind (export `tints`): client `#CFE2FC`, service `#DDD8FA`, cache `#FFE9A8`, database `#C9F0D6`, lock `#FFDDBB`, queue `#FAD3E2`.
 
 ## Font
 
-Patrick Hand (`fonts/PatrickHand-Regular.ttf`, lisensi OFL), dipakai untuk semua teks.
+Patrick Hand (`fonts/PatrickHand-Regular.ttf`, OFL license), used for all text.
 
 ## Background
 
-Kertas krem `#FAF8F2` dengan dua blob mint transparan: satu di pojok kiri atas, satu di pojok kanan bawah.
+Cream paper `#FAF8F2` with two translucent mint blobs: one in the top-left corner, one in the bottom-right corner.
 
-## Bentuk dan garis
+## Shapes and lines
 
-Garis tebal (`strokeWidth` 6), ujung dan sudut membulat, card putih dengan sudut melengkung. Packet khas style ini berbentuk amplop (export `Packet`).
+Thick lines (`strokeWidth` 6), rounded ends and corners, white cards with rounded corners. This style's packet is an envelope (export `Packet`).
 
-## Gaya ilustrasi
+## Illustration style
 
-Line icon sederhana dengan lingkaran warna lembut di belakangnya, seperti doodle di buku catatan. Tanpa bayangan dan tanpa efek 3D.
+Simple line icons on soft-colored circles, like doodles in a notebook. No shadows and no 3D effects.
 
-## Gaya motion
+## Motion style
 
-Luwes dan sedikit memantul: elemen muncul dengan `pop`, garis digambar bertahap, gerakan memakai easing halus.
+Fluid with a slight bounce: elements appear with `pop`, lines are drawn progressively, movement uses smooth easing.
 
-## Teks di layar
+## On-screen text
 
-Pendek, berupa kata kunci atau label. Sorotan mint untuk bagian yang sedang dibahas.
+Short keywords or labels. A mint highlight marks the part being discussed.
 
-## Hal yang dihindari
+## Things to avoid
 
-Gradient mengkilap, glow, warna neon, latar gelap, dan layar yang penuh teks.
+Glossy gradients, glow, neon colors, dark backgrounds, and screens full of text.

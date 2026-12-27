@@ -8,10 +8,8 @@ A style is how a video looks: colors, fonts, background, lines, and motion. A pr
 
 | Preset | Mood | Font |
 | --- | --- | --- |
-| [`blueprint`](../presets/blueprint/STYLE.md) | Technical and precise, like an engineering drawing on dark blue paper | JetBrains Mono |
 | [`doodle`](../presets/doodle/STYLE.md) | Relaxed and friendly, like handwritten notes on cream paper | Patrick Hand |
-| [`remo`](../presets/remo/STYLE.md) | Calm and tidy like a book, with spontaneous sticky notes | Tinos |
-| [`whiteboard`](../presets/whiteboard/STYLE.md) | Warm and spontaneous, like teaching at a whiteboard | Patrick Hand |
+| [`flipbook`](../presets/flipbook/STYLE.md) | Tidy like a book on cream paper; objects have weight and react to each other, with short highlighted captions | Tinos |
 
 ## Using a style
 
@@ -22,7 +20,7 @@ Run `/motion-lab:style`:
 | Choose or adjust the style of a video | the video ID |
 | Create or change a preset | the preset name |
 
-The default for new videos is `Style default` in `~/.motion-lab/SOUL.md`.
+The style of a new video is chosen together with its content brief. The default is `Style default` in `~/.motion-lab/SOUL.md`.
 
 - Every video has its own copy of its style, so changing a preset does not change existing videos.
 - Your presets are in `~/.motion-lab/styles/<name>/`. One with the same name as a built-in preset is used instead of it.

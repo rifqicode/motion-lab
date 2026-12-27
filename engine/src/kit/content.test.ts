@@ -76,7 +76,7 @@ describe('video folder', {concurrency: 2}, () => {
     assert.match(output, /no problems/);
   });
 
-  for (const preset of ['blueprint', 'whiteboard']) {
+  for (const preset of ['flipbook']) {
     test(`check accepts the same video in ${preset}`, async () => {
       const {status, output} = await run('check', videoFolder(preset, GOOD, preset));
       assert.equal(status, 0, output);
