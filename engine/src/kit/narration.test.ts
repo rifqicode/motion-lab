@@ -52,10 +52,33 @@ test('at() ignores case and spacing, and matches next to punctuation', () => {
   assert.equal(at('semua'), 1.2);
 });
 
-test('at() moves to the end of a nearby pause only', () => {
+test('at() starts the word after a pause at its end, and fits the other words around it', () => {
   assert.equal(sceneOf(paused(2.6, 2.9)).at('tiga'), 2.9);
-  assert.equal(sceneOf(paused(3.6, 3.9)).at('tiga'), 2.668);
-  assert.equal(sceneOf(paused(0.5, 0.8)).at('satu'), 0.3);
+  // The pause is before "empat", 14 characters in: 0.3 + 3.3 * 9 / 14
+  assert.equal(sceneOf(paused(3.6, 3.9)).at('tiga'), 2.421);
+  assert.equal(sceneOf(paused(3.6, 3.9)).at('empat'), 3.9);
+});
+
+test('at() ignores a pause that is far from every word start', () => {
+  const {at} = sceneOf(paused(0.5, 0.8));
+  assert.deepEqual([at('satu'), at('tiga')], [0.3, 2.668]);
+});
+
+test('at() gives a pause to one phrase only, preferably after punctuation', () => {
+  const {at} = sceneOf(voice(scene(1, 0, 5, [
+    sentence('01-1', 'Jawabannya lewat API, pintu resmi buat satu program ngomong ke program lain.', 0.3, 4.62, [[1.7, 2.04]]),
+  ])));
+  assert.equal(at('pintu resmi'), 2.04);
+  assert.ok(at('buat satu') > at('resmi') && at('resmi') > 2.04);
+});
+
+test('at() keeps the words of a sentence with several pauses in order', () => {
+  const text = 'Jadi API itu bukan cuma URL, tapi kontrak: apa yang boleh diminta, dan apa yang bakal dibalikin.';
+  const {at} = sceneOf(voice(scene(1, 0, 7, [sentence('01-1', text, 0.3, 6.58, [[2.26, 2.6], [3.2, 3.78], [4.86, 5.14]])])));
+  assert.deepEqual([at('tapi kontrak'), at('apa yang boleh'), at('dan apa')], [2.6, 3.78, 5.14]);
+  const words = text.split(' ');
+  const times = words.map((_, i) => at(words.slice(i).join(' ')));
+  times.slice(1).forEach((time, i) => assert.ok(time > times[i], `${words[i + 1]} is not after ${words[i]}`));
 });
 
 const TWO = voice(scene(1, 0, 8, [sentence('01-1', 'satu dua tiga', 0.3, 3), sentence('01-2', 'lagi lagi lagi dua', 3.5, 7)]));

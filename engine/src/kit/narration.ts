@@ -4,7 +4,7 @@ import {refuseInvalid, type SceneProps, type Sentence, type Video} from './defin
 type TimedScene = SceneProps & Pick<Video['scenes'][number], 'id' | 'Component'>;
 type Pause = VoiceSentence['pauses'][number];
 
-// How far a phrase may move from its estimate to the end of a pause.
+// How far a pause may be from the estimated start of the word it belongs to.
 const SNAP_SEC = 0.6;
 
 const round = (sec: number) => Math.round(sec * 1000) / 1000;
@@ -28,8 +28,40 @@ const isSound = ({scenes}: VoiceData) => {
 };
 
 const WORD = '[\\p{L}\\p{M}\\p{N}]';
+const AFTER_PUNCTUATION = /[^\p{L}\p{M}\p{N}] $/u;
 
-/** When a phrase is spoken: estimated from its position in its sentence, then moved to the end of a nearby pause. */
+type Anchor = Pause & {position: number};
+type Plan = {cost: number; anchors: Anchor[]};
+const cheapest = (plans: Plan[]) => plans.reduce((best, plan) => (plan.cost < best.cost ? plan : best));
+
+/**
+ * The points of a sentence whose time is known: its ends, and the word after each pause.
+ * A pause belongs to one word, preferably after punctuation, or else phrases around it would share its time.
+ * All pauses are matched together, because the best word for one may belong to the next.
+ */
+const anchorsOf = (text: string, atSec: number, endSec: number, pauses: Pause[]): Anchor[] => {
+  const inner = pauses.filter(({start, end}) => start > atSec && end < endSec - 0.001);
+  const silence = inner.reduce((sum, {start, end}) => sum + end - start, 0);
+  const secPerChar = (endSec - atSec - silence) / text.length;
+  const words = [...text.matchAll(/(?<= )\S/g)].map(({index}) => ({position: index, punctuated: AFTER_PUNCTUATION.test(text.slice(0, index))}));
+  let plans: Plan[] = [{cost: 0, anchors: [{position: 0, start: atSec, end: atSec}]}];
+  let silent = 0;
+  for (const {start, end} of inner) {
+    const spoken = start - atSec - silent;
+    silent += end - start;
+    const matched = words.flatMap(({position, punctuated}) => {
+      const distance = Math.abs(position * secPerChar - spoken);
+      if (distance > SNAP_SEC) return [];
+      const {cost, anchors} = cheapest(plans.filter((plan) => plan.anchors.at(-1)!.position < position));
+      return [{cost: cost + distance + (punctuated ? 0 : SNAP_SEC), anchors: [...anchors, {position, start, end}]}];
+    });
+    // Leaving a pause without a word costs more than any match.
+    plans = [...plans.map(({cost, anchors}) => ({cost: cost + 3 * SNAP_SEC, anchors})), ...matched];
+  }
+  return [...cheapest(plans).anchors, {position: text.length, start: endSec, end: endSec}];
+};
+
+/** When a phrase is spoken: estimated from its position between the known points of its sentence. */
 const phraseTimes = (id: string, durationSec: number, sentences: Sentence[], pauses: Pause[][]) => (phrase: string) => {
   const fail = (problem: string): never => {
     throw new Error(`at("${phrase}") in scene "${id}": ${problem}`);
@@ -49,11 +81,10 @@ const phraseTimes = (id: string, durationSec: number, sentences: Sentence[], pau
   if (position + wanted.length > narration[n].length) fail('spans two sentences');
 
   const {atSec, endSec = sentences[n + 1]?.atSec ?? durationSec} = sentences[n];
-  const estimate = atSec + ((endSec - atSec) * position) / narration[n].length;
-  const near = (position ? (pauses[n] ?? []) : [])
-    .filter(({start, end}) => start > atSec && end < endSec - 0.001 && Math.abs(end - estimate) <= SNAP_SEC)
-    .sort((a, b) => Math.abs(a.end - estimate) - Math.abs(b.end - estimate));
-  return round(near[0]?.end ?? estimate);
+  const anchors = anchorsOf(narration[n], atSec, endSec, pauses[n] ?? []);
+  const next = anchors.findIndex((anchor) => anchor.position > position);
+  const [from, to] = [anchors[next - 1], anchors[next]];
+  return round(from.end + ((to.start - from.end) * (position - from.position)) / (to.position - from.position));
 };
 
 const timedScene = ({id, Component}: Video['scenes'][number], durationSec: number, sentences: Sentence[], pauses: Pause[][] = []): TimedScene =>
