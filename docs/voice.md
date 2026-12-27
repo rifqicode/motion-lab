@@ -14,7 +14,7 @@ npm --prefix engine run voice -- <video-folder> [--engine supertonic|voxcpm] [--
 | --- | --- | --- |
 | Runs on | Your machine | A Google Colab T4 GPU |
 | Setup | `tts:setup`, about 650 MB | `colab` CLI and a login |
-| Default voice | `M1` | `soft` |
+| Default voice | `M1` | `confident` |
 | Custom voice | No | Yes, from a reference recording |
 | Privacy and cost | Narration stays local | Narration is uploaded to Google; uses Colab compute units |
 
@@ -33,7 +33,7 @@ colab stop -s motion-lab-voxcpm2
 
 ## VoxCPM voices
 
-Bundled voices are in `engine/tts/voices/`: `soft` and `confident`.
+Bundled voices are in `engine/tts/voices/`: `confident` (the default) and `soft`.
 
 To add your own, create `~/.motion-lab/voices/<name>/` with:
 

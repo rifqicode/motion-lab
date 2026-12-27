@@ -479,6 +479,11 @@ const wav = (samples) => {
   if (command !== 'exec') record();
   if (command === 'sessions' && control.loggedOut) { console.log('Enter the authorization code: Aborted.'); process.exit(1); }
   if (command === 'new' && control.newFails) { console.error('no T4 available'); process.exit(1); }
+  if (command === 'new') fs.writeFileSync(remote('sessions.json'), JSON.stringify([[args[2], args[4]]]));
+  if (command === 'sessions') {
+    const sessions = control.sessions ?? (fs.existsSync(remote('sessions.json')) ? JSON.parse(fs.readFileSync(remote('sessions.json'), 'utf8')) : []);
+    for (const [name, hardware] of sessions) console.log('[' + name + '] fake-endpoint | Hardware: ' + hardware + ' | Status: IDLE');
+  }
   if (command === 'upload') fs.copyFileSync(args.at(-2), remote(args.at(-1)));
   if (command === 'download') {
     if (control.downloadFails === path.basename(args.at(-2), '.wav')) { console.error('download broke'); process.exit(1); }
@@ -528,19 +533,22 @@ const colabWorld = (name: string) => {
       await new Promise((r) => setTimeout(r, 20));
     }
   };
-  return {...w, env, steerColab, speak, commands, jobs, clear, sessionOf, start, until};
+  const count = (command: string) => commands().filter((c) => c === command).length;
+  const lockFile = join(w.home, '.motion-lab/voxcpm.lock');
+  return {...w, env, steerColab, speak, commands, count, jobs, clear, sessionOf, start, until, lockFile};
 };
 
 describe('voxcpm', {concurrency: 4}, () => {
   test('speaks tts.md unchanged with the bundled voice, then only what changed', async () => {
     const w = colabWorld('fresh');
     const result = await w.speak();
-    assert.equal(result.voice, 'voxcpm:soft');
-    assert.equal(w.json().voice, 'voxcpm:soft');
+    assert.equal(result.voice, 'voxcpm:confident');
+    assert.equal(w.json().voice, 'voxcpm:confident');
     assert.deepEqual(result.generated, IDS);
     assert.deepEqual(w.jobs()[0].items.map(({text}) => text), TTS.flat());
-    assert.deepEqual(w.commands(), ['sessions', 'new', 'install', 'upload', 'upload', 'exec', 'download', 'download', 'download', 'stop']);
-    assert.equal(w.sessionOf('stop'), w.sessionOf('new'));
+    assert.deepEqual(w.commands(), ['sessions', 'new', 'install', 'upload', 'upload', 'exec', 'download', 'download', 'download']);
+    assert.equal(w.sessionOf('new'), 'motion-lab-voxcpm2');
+    assert.equal(existsSync(w.lockFile), false);
     assert.deepEqual(w.calls(), []);
     assert.deepEqual(w.leftovers(), []);
     w.clear();
@@ -548,8 +556,54 @@ describe('voxcpm', {concurrency: 4}, () => {
     assert.deepEqual(w.commands(), []);
     w.write(SENTENCES, [[TTS[0][0], 'Padahal kod-nya nggak diubah sama sekali.'], TTS[1]]);
     const changed = await w.run({env: w.env});
-    assert.equal(changed.voice, 'voxcpm:soft');
+    assert.equal(changed.voice, 'voxcpm:confident');
     assert.deepEqual(changed.generated, ['01-2']);
+    assert.deepEqual(w.commands(), ['sessions', 'install', 'upload', 'upload', 'exec', 'download']);
+    assert.equal(w.sessionOf('exec'), 'motion-lab-voxcpm2');
+  });
+
+  for (const [name, sessions, used, created] of [
+    ['reuses a session with an old name', [['someone-else', 'T4'], ['motion-lab-0123abcd', 'T4']], 'motion-lab-0123abcd', 0],
+    ['never uses the session of something else', [['someone-else', 'T4']], 'motion-lab-voxcpm2', 1],
+  ] as const) {
+    test(name, async () => {
+      const w = colabWorld(`sessions-${created}`);
+      w.steerColab({sessions});
+      await w.speak();
+      assert.equal(w.count('new'), created);
+      assert.equal(w.sessionOf('exec'), used);
+    });
+  }
+
+  for (const [name, sessions, error] of [
+    ['without a T4', [['motion-lab-voxcpm2', 'A100']], /not T4/],
+    ['when several have an old name', [['motion-lab-0123abcd', 'T4'], ['motion-lab-4567cdef', 'T4']], /multiple legacy/],
+  ] as const) {
+    test(`refuses our session ${name}`, async () => {
+      const w = colabWorld(`refused-${sessions.length}`);
+      w.steerColab({sessions});
+      await assert.rejects(w.speak(), error);
+      assert.deepEqual(w.commands(), ['sessions']);
+      assert.equal(existsSync(w.lockFile), false);
+    });
+  }
+
+  test('only one video at a time uses the session', async () => {
+    const w = colabWorld('shared');
+    const other = world('voxcpm-shared-other');
+    const speakOther = () => other.run({env: w.env, home: w.home, engine: 'voxcpm'});
+    w.steerColab({'01-1': 'hang'});
+    const child = w.start();
+    const closed = new Promise((done) => child.on('close', done));
+    await w.until(() => w.commands().includes('exec'));
+    const before = w.commands();
+    await assert.rejects(speakOther(), /using the Colab session/);
+    assert.deepEqual(w.commands(), before);
+    assert.deepEqual(other.leftovers(), []);
+    child.kill('SIGTERM');
+    await closed;
+    w.steerColab({});
+    assert.deepEqual((await speakOther()).generated, IDS);
   });
 
   test('switching the engine back uses Supertonic and M1', async () => {
@@ -563,8 +617,8 @@ describe('voxcpm', {concurrency: 4}, () => {
   test('the voice of the user wins over the bundled one and changes the audio key', async () => {
     const w = colabWorld('own-voice');
     await w.speak();
-    w.put(join(w.home, '.motion-lab/voices/soft/ref.wav'), 'mine');
-    w.put(join(w.home, '.motion-lab/voices/soft/ref.txt'), 'Kalimat saya sendiri.\n');
+    w.put(join(w.home, '.motion-lab/voices/confident/ref.wav'), 'mine');
+    w.put(join(w.home, '.motion-lab/voices/confident/ref.txt'), 'Kalimat saya sendiri.\n');
     w.clear();
     assert.deepEqual((await w.speak()).generated, IDS);
     assert.equal(w.jobs()[0].ref_text, 'Kalimat saya sendiri.');
@@ -598,7 +652,8 @@ describe('voxcpm', {concurrency: 4}, () => {
     const w = colabWorld('no-gpu');
     w.steerColab({newFails: true});
     await assert.rejects(w.speak(), /no T4 available/);
-    assert.equal(w.commands().at(-1), 'stop');
+    assert.deepEqual(w.commands(), ['sessions', 'new']);
+    assert.equal(existsSync(w.lockFile), false);
   });
 
   test('retries bad audio with the next seed, and gives up after three', async () => {
@@ -606,10 +661,10 @@ describe('voxcpm', {concurrency: 4}, () => {
     w.steerColab({'01-1': 'flaky', '01-2': 'pause'});
     await assert.rejects(w.speak(), /01-2.*pause/);
     assert.deepEqual(w.jobs().map(({seed, items}) => [seed, items.map(({id}) => id)]), [[42, IDS], [43, ['01-1', '01-2']], [44, ['01-2']]]);
-    assert.equal(w.commands().filter((c) => c === 'new').length, 1);
-    assert.equal(w.commands().at(-1), 'stop');
     w.steerColab({});
     assert.deepEqual((await w.speak()).generated, ['01-2']);
+    assert.equal(w.count('new'), 1);
+    assert.equal(w.count('stop'), 0);
   });
 
   for (const [name, control, failed] of [
@@ -621,22 +676,24 @@ describe('voxcpm', {concurrency: 4}, () => {
       w.steerColab(control);
       await assert.rejects(w.speak(), new RegExp(failed[0]));
       assert.equal(existsSync(join(w.dir, 'voice.wav')), false);
-      assert.equal(w.commands().at(-1), 'stop');
       w.steerColab({});
       assert.deepEqual((await w.speak()).generated, failed);
+      assert.equal(w.count('new'), 1);
+      assert.equal(w.count('stop'), 0);
     });
   }
 
-  test('a hanging exec times out and the session is stopped', async () => {
+  test('a hanging exec times out and the session is left running', async () => {
     const w = colabWorld('timeout');
     w.steerColab({'01-1': 'hang'});
     await assert.rejects(w.speak({colabTimeouts: {exec: 500, execPerSentence: 0}}), /no answer within/);
-    assert.equal(w.commands().at(-1), 'stop');
+    assert.equal(w.count('stop'), 0);
+    assert.equal(existsSync(w.lockFile), false);
     assert.deepEqual(w.leftovers(), []);
   });
 
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-    test(`${signal} stops the session`, async () => {
+    test(`${signal} ends the run and leaves the session for the next one`, async () => {
       const w = colabWorld(signal.toLowerCase());
       w.steerColab({'01-1': 'hang'});
       const child = w.start();
@@ -644,12 +701,16 @@ describe('voxcpm', {concurrency: 4}, () => {
       await w.until(() => w.commands().includes('exec'));
       child.kill(signal);
       assert.equal(await closed, 1);
-      assert.equal(w.sessionOf('stop'), w.sessionOf('new'));
+      assert.equal(existsSync(w.lockFile), false);
       assert.deepEqual(w.leftovers(), []);
+      w.steerColab({});
+      await w.speak();
+      assert.equal(w.count('new'), 1);
+      assert.equal(w.count('stop'), 0);
     });
   }
 
-  test('the session of a killed run is stopped by the next one', async () => {
+  test('the session and lock of a killed run are taken over by the next one', async () => {
     const w = colabWorld('killed');
     w.steerColab({'01-1': 'hang'});
     const child = w.start();
@@ -657,12 +718,14 @@ describe('voxcpm', {concurrency: 4}, () => {
     await w.until(() => w.commands().includes('exec'));
     child.kill('SIGKILL');
     await closed;
+    assert.ok(existsSync(w.lockFile));
     const left = w.sessionOf('new');
     w.clear();
     w.steerColab({});
     await w.speak();
-    assert.equal(w.commands()[0], 'stop');
-    assert.equal(w.sessionOf('stop'), left);
+    assert.equal(w.count('new'), 0);
+    assert.equal(w.sessionOf('exec'), left);
+    assert.equal(existsSync(w.lockFile), false);
     assert.deepEqual(w.leftovers(), []);
   });
 

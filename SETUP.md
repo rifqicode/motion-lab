@@ -43,7 +43,7 @@ Then:
 npm --prefix engine run voice -- <video-folder> --engine voxcpm
 ```
 
-The `soft` voice is included. To add your own, put `ref.wav` and `ref.txt` (the words spoken in it) in `~/.motion-lab/voices/<name>/` and pass `--voice <name>`.
+The voices `confident` (the default) and `soft` are included. To add your own, put `ref.wav` and `ref.txt` (the words spoken in it) in `~/.motion-lab/voices/<name>/` and pass `--voice <name>`.
 
 The Colab session stays running after a run, so the next one starts faster. Stop it when you are done: `colab stop -s motion-lab-voxcpm2`.
 

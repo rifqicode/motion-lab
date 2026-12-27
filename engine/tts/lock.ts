@@ -43,11 +43,11 @@ const create = (source: string, file: string) => {
 };
 
 /** Returns the function that releases the lock, or throws if a living process holds it. */
-export const acquireLock = (file: string) => {
+export const acquireLock = (file: string, busyMessage = 'Another `voice` run is already running for this video') => {
   const token = randomUUID();
   const mine = `${file}.${token}`;
   writeFileSync(mine, JSON.stringify({pid: process.pid, started: startTime(process.pid), token} satisfies Owner));
-  const busy = () => new Error(`Another \`voice\` run is already running for this video (lock: ${file}).`);
+  const busy = () => new Error(`${busyMessage} (lock: ${file}).`);
   try {
     for (let attempt = 0; attempt < 5; attempt++) {
       if (create(mine, file)) return () => rmSync(file, {force: true});

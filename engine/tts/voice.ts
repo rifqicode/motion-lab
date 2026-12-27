@@ -23,7 +23,7 @@ const TARGET_PEAK_DB = -1.5;
 const SENTENCE_LEVEL = 0.1;
 export const ENGINES = ['supertonic', 'voxcpm'] as const;
 type Engine = (typeof ENGINES)[number];
-const DEFAULT_VOICES: Record<Engine, string> = {supertonic: 'M1', voxcpm: 'soft'};
+const DEFAULT_VOICES: Record<Engine, string> = {supertonic: 'M1', voxcpm: 'confident'};
 /** Marks a VoxCPM voice in voice.json. */
 const VOXCPM_PREFIX = 'voxcpm:';
 
@@ -31,7 +31,7 @@ type VoiceOptions = {
   folder: string;
   /** Defaults to the engine the folder already uses, then to Supertonic. */
   engine?: Engine;
-  /** Defaults to the voice the folder already has for that engine, then to M1 or soft. */
+  /** Defaults to the voice the folder already has for that engine, then to M1 or confident. */
   voice?: string;
   /** For the `colab` CLI. */
   env?: NodeJS.ProcessEnv;
@@ -347,7 +347,7 @@ export const generateVoice = async (options: VoiceOptions): Promise<VoiceResult>
         const byId = new Map(todo.map((sentence) => [sentence.id, sentence]));
         failures.push(
           ...(await speakWithVoxcpm({
-            folder,
+            home,
             temp: space.temp,
             voice: reference,
             items: todo.map(({id, spoken}) => ({id, text: spoken})),

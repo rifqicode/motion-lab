@@ -1,7 +1,8 @@
 /** Speaks sentences with VoxCPM2 on a Colab T4, through the `colab` CLI. */
 import {spawn, type ChildProcess} from 'node:child_process';
-import {existsSync, readFileSync, writeFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {acquireLock} from './lock.ts';
 import {sha256} from './script.ts';
 
 const SYNTH = join(import.meta.dirname, 'synth_voxcpm.py');
@@ -97,7 +98,7 @@ const reusableSession = (stdout: string) => {
 };
 
 type Job = {
-  folder: string;
+  home: string;
   /** A folder for the files of this run. */
   temp: string;
   voice: ReferenceVoice;
@@ -109,8 +110,8 @@ type Job = {
   timeouts?: Partial<ColabTimeouts>;
 };
 
-/** Returns the sentences that failed. The session is stopped before this returns or throws. */
-export const speakWithVoxcpm = async ({folder, temp, voice, items, accept, env, log, timeouts}: Job) => {
+/** Returns the sentences that failed. The session is left running for the next run. */
+export const speakWithVoxcpm = async ({home, temp, voice, items, accept, env, log, timeouts}: Job) => {
   const limits = {...TIMEOUTS, ...timeouts};
   const run = {env, log};
   let name = SESSION_NAME;
@@ -136,6 +137,10 @@ export const speakWithVoxcpm = async ({folder, temp, voice, items, accept, env, 
     if (error) throw new Error(error);
   };
 
+  // Every video uses the same session and the same files in /content, so only one run at a time may use it.
+  const lockFile = join(home, '.motion-lab/voxcpm.lock');
+  mkdirSync(dirname(lockFile), {recursive: true});
+  const release = acquireLock(lockFile, 'Another `voice` run is using the Colab session; run this again when it is done');
   const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
   for (const signal of signals) process.on(signal, interrupt);
   try {
@@ -192,6 +197,7 @@ export const speakWithVoxcpm = async ({folder, temp, voice, items, accept, env, 
     }
     return items.flatMap(({id}) => (failures.has(id) ? [{id, error: failures.get(id)!}] : []));
   } finally {
+    release();
     for (const signal of signals) process.off(signal, interrupt);
     // A signal during `new` or the last step must still end the run.
     checkInterrupted();

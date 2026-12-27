@@ -37,12 +37,13 @@ If `voice` reports that TTS is not set up, ask where to install it or where an i
 
 - Before the first VoxCPM run of a video, tell the user that the narration is uploaded to Google and the run uses Colab compute units. **STOP** for permission.
 - It needs the `colab` CLI (Linux or macOS): `uv tool install --python 3.12 google-colab-cli==0.8.1`. The user logs in themselves with `colab sessions`.
-- The default voice is `soft`. Another one is a folder `~/.motion-lab/voices/<name>/` with `ref.wav` and `ref.txt`, the words spoken in it. Only use a recording of someone who agreed to it.
-- A run takes several minutes; do not interrupt it. The session is stopped when it ends. If `voice` says it could not stop one, run the `colab stop` command it prints.
+- The default voice is `confident`; `soft` is included too. Another one is a folder `~/.motion-lab/voices/<name>/` with `ref.wav` and `ref.txt`, the words spoken in it. Only use a recording of someone who agreed to it.
+- A run takes several minutes; do not interrupt it. The Colab session stays running afterwards, also after an error, so the next run starts faster; tell the user they can stop it with `colab stop -s motion-lab-voxcpm2`.
+- All videos share that session, so make their voices one after another. If `voice` says another run is using it, wait for that run.
 
 ## Making the voice
 
-- Run `voice` (see `../motion-lab/SKILL.md`). It keeps the video's voice, else `M1` (`soft` with VoxCPM); pass `--voice <name>` when `SOUL.md`, the brief, or the user names another.
+- Run `voice` (see `../motion-lab/SKILL.md`). It keeps the video's voice, else `M1` (`confident` with VoxCPM); pass `--voice <name>` when `SOUL.md`, the brief, or the user names another.
 - If sentences fail, run it again; finished ones are reused. After 3 failures of a sentence, show the error. Changing its words needs script approval.
 - If it refuses a file it did not make, do not delete it (it may be the user's recording); ask.
 
