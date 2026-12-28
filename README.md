@@ -1,108 +1,70 @@
-# AI Technical Explainer Studio
+# Motion Lab
 
-A local-first, reproducible pipeline that transforms technical concepts into animated, narrated, vertical (9:16) explainers for developers.
+A Claude Code plugin that turns a topic into a short vertical tech explainer video (MP4, 1080 x 1920). You make the creative decisions; Claude writes the script, voice-over, visuals, and code with you, one stage at a time.
 
-Built with **Remotion**, **React / SVG**, **Zod**, and **TypeScript**.
-
----
-
-## 📦 Monorepo Architecture
+## How it works
 
 ```text
-content-generator/
-├── apps/
-│   └── cli/                # @studio/cli: Studio CLI tool (validate, render)
-├── packages/
-│   ├── schema/             # @studio/schema: Canonical Zod schemas & validator contracts
-│   ├── themes/             # @studio/themes: Visual tokens & themes (midnight-tech, clean-light, hand-drawn)
-│   ├── diagrams/           # @studio/diagrams: SVG diagram components & 3 auto-layout engines
-│   ├── motion/             # @studio/motion: 6 pure frame-math animation presets
-│   └── renderer/           # @studio/renderer: Remotion 1080x1920 compositions, sequencers & captions
-└── out/                    # Render output directory
+init ─► content-brief + style ─► script ─► voice ─► visual-concept ─► code ─► render ─► video.mp4
+(once)                           review                 review
 ```
 
----
+Claude reviews the script before it becomes a voice, and the visual concept before it becomes code; a review of the finished video runs only when you ask. Stages that need a creative decision stop for your approval. Channel identity (`SOUL.md`) is made once and reused by every video.
 
-## 🚀 Quickstart
+## Quick start
 
-### Local 3D character preview
-
-Run `pnpm preview:3d` and open **http://localhost:4173** to review the Three.js character without rendering an MP4. The preview includes playback, a seekable timeline, three camera views, shirt color, and playback speed. Changes in these controls are temporary preview settings.
-
-For a standalone file, run `pnpm preview:3d:build` and open `out/three-preview/index.html` in a browser with WebGL2 support. Code, styles, and procedural geometry are embedded; no API key, network connection, or server is needed for the built HTML. Choose between the silent six-second egg scene and a 14-second running/stumble scene with a mild scrape and schematic skin cutaway.
-
-The reusable agent workflow is documented in `skills/local-three-video/SKILL.md`.
-
-### 1. Install & Build
+You need Node.js 22.18+, [uv](https://docs.astral.sh/uv/), `ffmpeg`, and `ffprobe`. From this folder:
 
 ```bash
-pnpm install
-pnpm build
+npm --prefix engine ci
+mkdir -p ~/.claude/skills
+ln -s "$PWD" ~/.claude/skills/motion-lab
+npm --prefix engine run tts:setup -- <install-folder>
 ```
 
-### 2. Run Test Suite
+Restart Claude Code, then ask for a video ("bikin video tentang database index") or start with a stage:
 
-Run all unit tests across schemas, layouts, themes, and motion presets:
-
-```bash
-pnpm test
+```text
+/motion-lab:init
+/motion-lab:content-brief database index
 ```
 
-### 3. Validate Storyboard
+Full instructions, including the Colab voice engine: [SETUP.md](SETUP.md).
 
-Validate any storyboard project against the canonical schema:
+## Documentation
 
-```bash
-pnpm studio validate --project examples/postgres-cdc
-# Or point directly to JSON:
-pnpm studio validate --project examples/postgres-cdc/project.json
+| Topic | What is in it |
+| --- | --- |
+| [Setup](SETUP.md) | Installing on a new machine |
+| [Skills](docs/skills.md) | What each stage does, needs, and produces |
+| [Engine](docs/engine.md) | Commands, the video kit, checks, and rendering |
+| [Voice](docs/voice.md) | Text-to-speech engines, voices, and timing |
+| [Styles](docs/styles.md) | Built-in presets and making your own |
+
+### Skills
+
+| Command | Purpose |
+| --- | --- |
+| [`/motion-lab:motion-lab`](docs/skills.md#motion-lab) | The full workflow, from topic to MP4 |
+| [`/motion-lab:init`](docs/skills.md#init) | Channel identity |
+| [`/motion-lab:content-brief`](docs/skills.md#content-brief) | Angle, takeaway, and story flow; then the style |
+| [`/motion-lab:style`](docs/skills.md#style) | Colors, fonts, and look |
+| [`/motion-lab:script`](docs/skills.md#script) | Narration |
+| [`/motion-lab:voice`](docs/skills.md#voice) | Voice-over and timing |
+| [`/motion-lab:visual-concept`](docs/skills.md#visual-concept) | What happens on screen |
+| [`/motion-lab:code`](docs/skills.md#code) | Video code |
+| [`/motion-lab:render`](docs/skills.md#render) | Final MP4 |
+| [`/motion-lab:review`](docs/skills.md#review) | Review of a script, visual concept, or finished video |
+
+## Project structure
+
+```text
+.claude-plugin/   plugin manifest
+skills/           one guide per stage, read by Claude
+agents/           the video coder and the independent reviewer
+engine/           commands, video kit, and text-to-speech
+presets/          built-in visual styles
+docs/             documentation
 ```
 
-### 4. Render Video to MP4
-
-Render the PostgreSQL CDC golden sample (1080×1920, 30fps H.264 MP4):
-
-```bash
-# Render specific frame range (e.g., Scene 1: frames 0-149)
-pnpm studio render --project examples/postgres-cdc --out ./out/cdc-scene1.mp4 --frames 0-149
-
-# Render full video
-pnpm studio render --project examples/postgres-cdc --out ./out/cdc-full.mp4
-```
-
----
-
-## 🎨 Layouts, Themes & Motion
-
-- **Layouts (9:16 Mobile Optimized):**
-  - `horizontal-data-flow`: Vertical & staggered downward pipeline with safe-area bounds.
-  - `comparison`: Split comparison layout.
-  - `focus-explain`: Central hero node with orbiting satellite nodes.
-- **Themes:**
-  - `midnight-tech`: Dark aesthetic, cyan/purple accents, glowing highlights.
-  - `clean-light`: Light slate aesthetic with deep blue accents.
-  - `hand-drawn`: Chalkboard tones with sketchy contours.
-- **Motion Presets (100% Pure Frame Math):**
-  - `node-reveal`: Spring overshoot and opacity reveal.
-  - `connector-draw`: Eased dash-offset stroke drawing.
-  - `event-travel`: Exact cubic Bézier particle calculation.
-  - `node-pulse`: Harmonic scale & glow oscillation.
-  - `focus-camera`: Pan & zoom camera transformation matrix.
-  - `caption-emphasis`: Dynamic subtitle text highlight.
-
----
-
-## 📋 Status & Next Phases
-
-- **Phase 0 & 1 Complete:**
-  - ✅ Monorepo & Zod schemas.
-  - ✅ Pure SVG diagram components & auto-layout engines.
-  - ✅ Pure frame-based motion presets.
-  - ✅ Remotion 1080x1920 30fps compositions with header & subtitle overlays.
-  - ✅ CLI `validate` and `render` commands.
-  - ✅ Golden sample (`examples/postgres-cdc/project.json`).
-  - ✅ 100% test coverage for schemas, layouts, and motion determinism.
-- **Phase 2 (Upcoming):**
-  - AI storyboard generation adapter with structured LLM output and schema repair.
-- **Phase 3 (Upcoming):**
-  - Indonesian TTS narration provider integration, WhisperX forced alignment, and word-level anchor mapping.
+Your videos, styles, and channel identity are in `~/.motion-lab/`, not in this repository.
